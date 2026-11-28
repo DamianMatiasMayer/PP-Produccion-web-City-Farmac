@@ -88,4 +88,16 @@ function catalogo_listado($conexion, $categoria = '', $subcategoria = '', $marca
     $sql .= $ordenes[$orden];
 
     return catalogo_consultar($conexion, $sql, $tipos, $parametros);
+
+}
+
+function catalogo_producto($conexion, $id)
+{
+    $filas = catalogo_consultar(
+        $conexion,
+        catalogo_sql_base() . ' AND p.id = ? GROUP BY p.id',
+        'i',
+        array($id)
+    );
+    return count($filas) > 0 ? $filas[0] : null;
 }
