@@ -1,7 +1,9 @@
 <?php
 $titulo = 'Inicio';
 require_once 'config.php';
-require_once 'datosTemporales/productos.php';
+require_once 'includes/conexion.php';
+require_once 'modelos/catalogo.php';
+$productos = catalogo_home($conexion);
 require_once 'includes/publico/header.php';
 ?>
 
