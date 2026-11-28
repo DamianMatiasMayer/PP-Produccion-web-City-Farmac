@@ -24,26 +24,26 @@ INSERT INTO marcas (id, nombre, activo) VALUES
 
 
 INSERT INTO productos (id, nombre, descripcion, modelo, precio, imagen, destacado, activo, categoria_id, marca_id) VALUES
-(1,'Shampoo Reparador 400 ml','Shampoo para cabello dañado que repara y fortalece desde la raíz.','Pro-V 400',8500.00,'producto1.png',1,1,4,1),
-(2,'Acondicionador Reparador 400 ml','Acondicionador que desenreda y aporta suavidad al cabello dañado.','Pro-V 400',8900.00,'producto1.png',0,1,4,1),
-(3,'Shampoo Hidratante 400 ml','Shampoo con micro-suero hidratante para cabello seco.','Nutritive 400',7600.00,'producto1.png',0,1,4,6),
-(4,'Crema Hidratante Facial','Crema facial de uso diario con hidratación por 24 horas.','Soft 200',12900.00,'producto2.png',1,1,5,2),
-(5,'Agua Micelar 400 ml','Limpia y desmaquilla el rostro sin necesidad de enjuague.','Micellair 400',9800.00,'producto2.png',0,1,5,2),
-(6,'Sérum Facial Vitamina C','Sérum antioxidante que unifica el tono y aporta luminosidad.','Pure Vit C10',32000.00,'producto2.png',1,1,5,3),
-(7,'Jabón Líquido Neutro','Jabón líquido de pH neutro para todo tipo de piel.','Neutro 250',4100.00,'producto6.png',0,1,6,6),
-(8,'Jabón en Barra Original','Jabón en barra con un cuarto de crema humectante.','Original 90',1800.00,'producto6.png',0,1,6,6),
-(9,'Crema Corporal Soft','Crema corporal liviana de rápida absorción.','Soft 300',6500.00,'producto6.png',0,0,6,2),
-(10,'Protector Solar FPS 50','Protección solar alta para rostro y cuerpo, resistente al agua.','Anthelios 50',24500.00,'producto3.png',1,1,7,3),
-(11,'Protector Solar Niños FPS 50','Protector solar especial para la piel sensible de los chicos.','Sun Kids 50',18900.00,'producto3.png',0,1,7,2),
-(12,'Protector Solar Facial Toque Seco','Protección facial de textura liviana y acabado mate.','Anthelios Dry',27500.00,'producto3.png',0,1,7,3),
-(13,'Gel Limpiador Purificante','Gel de limpieza para piel grasa con tendencia acneica.','Effaclar Gel',21000.00,'producto2.png',0,1,8,3),
-(14,'Crema Anti-imperfecciones','Tratamiento que reduce imperfecciones y marcas.','Effaclar Duo',26800.00,'producto2.png',1,0,8,3),
-(15,'Perfume Eau de Toilette','Fragancia fresca y floral para uso diario.','Eau de Rochas',58000.00,'producto4.png',0,1,9,4),
-(16,'Perfume Eau de Parfum Mujer','Fragancia intensa con notas orientales y de larga duración.','Madame Rochas',72000.00,'producto4.png',1,1,9,4),
-(17,'Body Splash Floral','Bruma corporal perfumada de aroma suave.','Splash 200',21500.00,'producto4.png',0,1,9,4),
-(18,'Desodorante Roll-on','Desodorante roll-on con protección de 48 horas.','Clinical 50',3200.00,'producto5.png',0,0,10,5),
-(19,'Desodorante Aerosol Men','Antitranspirante en aerosol con protección prolongada.','Men V8 150',3900.00,'producto5.png',0,1,10,5),
-(20,'Antitranspirante Original','Antitranspirante con crema humectante que cuida la piel.','Original 150',3600.00,'producto5.png',0,1,10,6);
+(1,'Shampoo Reparador 400 ml','Shampoo para cabello dañado que repara y fortalece desde la raíz.','Pro-V 400',8500.00,'shampoo-reparador.png',1,1,4,1),
+(2,'Acondicionador Reparador 400 ml','Acondicionador que desenreda y aporta suavidad al cabello dañado.','Pro-V 400',8900.00,'acondicionador-reparador.png',0,1,4,1),
+(3,'Shampoo Hidratante 400 ml','Shampoo con micro-suero hidratante para cabello seco.','Nutritive 400',7600.00,'shampoo-hidratante.png',0,1,4,6),
+(4,'Crema Hidratante Facial','Crema facial de uso diario con hidratación por 24 horas.','Soft 200',12900.00,'crema-hidratante-facial.png',1,1,5,2),
+(5,'Agua Micelar 400 ml','Limpia y desmaquilla el rostro sin necesidad de enjuague.','Micellair 400',9800.00,'agua-micelar.png',0,1,5,2),
+(6,'Sérum Facial Vitamina C','Sérum antioxidante que unifica el tono y aporta luminosidad.','Pure Vit C10',32000.00,'serum-vitamina-c.png',1,1,5,3),
+(7,'Jabón Líquido Neutro','Jabón líquido de pH neutro para todo tipo de piel.','Neutro 250',4100.00,'jabon-liquido.png',0,1,6,6),
+(8,'Jabón en Barra Original','Jabón en barra con un cuarto de crema humectante.','Original 90',1800.00,'jabon-barra.png',0,1,6,6),
+(9,'Crema Corporal Soft','Crema corporal liviana de rápida absorción.','Soft 300',6500.00,'crema-corporal.png',0,0,6,2),
+(10,'Protector Solar FPS 50','Protección solar alta para rostro y cuerpo, resistente al agua.','Anthelios 50',24500.00,'protector-solar-50.png',1,1,7,3),
+(11,'Protector Solar Niños FPS 50','Protector solar especial para la piel sensible de los chicos.','Sun Kids 50',18900.00,'protector-solar-ninos.png',0,1,7,2),
+(12,'Protector Solar Facial Toque Seco','Protección facial de textura liviana y acabado mate.','Anthelios Dry',27500.00,'protector-facial-toque-seco.png',0,1,7,3),
+(13,'Gel Limpiador Purificante','Gel de limpieza para piel grasa con tendencia acneica.','Effaclar Gel',21000.00,'gel-limpiador.png',0,1,8,3),
+(14,'Crema Anti-imperfecciones','Tratamiento que reduce imperfecciones y marcas.','Effaclar Duo',26800.00,'crema-anti-imperfecciones.png',1,0,8,3),
+(15,'Perfume Eau de Toilette','Fragancia fresca y floral para uso diario.','Eau de Rochas',58000.00,'perfume-eau-de-toilette.png',0,1,9,4),
+(16,'Perfume Eau de Parfum Mujer','Fragancia intensa con notas orientales y de larga duración.','Madame Rochas',72000.00,'perfume-madame-rochas.png',1,1,9,4),
+(17,'Body Splash Floral','Bruma corporal perfumada de aroma suave.','Splash 200',21500.00,'body-splash.png',0,1,9,4),
+(18,'Desodorante Roll-on','Desodorante roll-on con protección de 48 horas.','Clinical 50',3200.00,'desodorante-roll-on.png',0,0,10,5),
+(19,'Desodorante Aerosol Men','Antitranspirante en aerosol con protección prolongada.','Men V8 150',3900.00,'desodorante-aerosol-men.png',0,1,10,5),
+(20,'Antitranspirante Original','Antitranspirante con crema humectante que cuida la piel.','Original 150',3600.00,'antitranspirante-dove.png',0,1,10,6);
 
 
 INSERT INTO comentarios (id, producto_id, email, comentario, ranking, ip, aprobado, fecha_creacion) VALUES
