@@ -4,6 +4,8 @@ require_once __DIR__ . '/../../includes/conexion.php';
 require_once __DIR__ . '/../../modelos/catalogo.php';
 require_once __DIR__ . '/../../modelos/comentario_modelo.php';
 
+/** @var mysqli $conexion */
+
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
 // Solo productos visibles (regla de visibilidad); si no existe o no se puede mostrar, devuelve null
@@ -14,6 +16,37 @@ if ($producto === null) {
     http_response_code(404);
     require __DIR__ . '/404.php';
     exit;
+}
+
+// Alta de comentario: se guarda pendiente de moderación y se redirige (PRG)
+$form_email = '';
+$form_valoracion = '';
+$form_texto = '';
+$tipo = '';
+$mensaje = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $form_email      = isset($_POST['email']) ? trim($_POST['email']) : '';
+    $form_valoracion = isset($_POST['valoracion']) ? trim($_POST['valoracion']) : '';
+    $form_texto      = isset($_POST['comentario']) ? trim($_POST['comentario']) : '';
+
+    $ranking = ctype_digit($form_valoracion) ? (int) $form_valoracion : 0;
+    $error = comentario_validar($conexion, $id, $form_email, $form_texto, $ranking);
+
+    if ($error === '') {
+        $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        if (comentario_crear($conexion, $id, $form_email, $form_texto, $ranking, $ip)) {
+            header('Location: detalle.php?id=' . $id . '&ok=comentario#titulo-nuevo-comentario');
+            exit;
+        }
+        $error = 'No se pudo guardar el comentario. Intentá nuevamente.';
+    }
+    // Hubo un error: se vuelve a mostrar el formulario con lo que escribió el usuario
+    $tipo = 'error';
+    $mensaje = $error;
+} elseif (isset($_GET['ok']) && $_GET['ok'] === 'comentario') {
+    $tipo = 'exito';
+    $mensaje = '¡Gracias por tu comentario! Será publicado cuando sea aprobado.';
 }
 
 // Datos extra del producto
@@ -35,9 +68,6 @@ foreach (comentarios_aprobados_de_producto($conexion, $id) as $c) {
 
 // Ranking promedio (solo comentarios aprobados), ya calculado en la consulta
 $promedio = $producto['ranking'];
-
-// Mensaje simulado: en esta instancia el formulario no se envía a ningún lado
-$enviado = ($_SERVER['REQUEST_METHOD'] === 'POST');
 
 $titulo = $producto['nombre'];
 require_once __DIR__ . '/../../includes/publico/header.php';
@@ -110,9 +140,7 @@ require_once __DIR__ . '/../../includes/publico/header.php';
         <h2 id="titulo-nuevo-comentario">Dejá tu comentario</h2>
 
         <?php
-        if ($enviado) {
-            $tipo    = 'exito';
-            $mensaje = '¡Gracias por tu comentario! Será publicado cuando sea aprobado.';
+        if ($mensaje !== '') {
             include __DIR__ . '/../../includes/componentes/aviso.php';
         }
         ?>
@@ -121,19 +149,21 @@ require_once __DIR__ . '/../../includes/publico/header.php';
             <div class="campo">
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" required maxlength="120"
-                       autocomplete="email">
+                       autocomplete="email"
+                       value="<?php echo htmlspecialchars($form_email); ?>">
             </div>
 
             <div class="campo">
                 <label for="valoracion">Valoración (1 a 5)</label>
                 <input type="number" id="valoracion" name="valoracion" required
-                       min="1" max="5" step="1">
+                       min="1" max="5" step="1"
+                       value="<?php echo htmlspecialchars($form_valoracion); ?>">
             </div>
 
             <div class="campo">
                 <label for="comentario">Comentario</label>
                 <textarea id="comentario" name="comentario" rows="4" required
-                          minlength="5" maxlength="500"></textarea>
+                          minlength="5" maxlength="500"><?php echo htmlspecialchars($form_texto); ?></textarea>
             </div>
 
             <button type="submit">Enviar comentario</button>

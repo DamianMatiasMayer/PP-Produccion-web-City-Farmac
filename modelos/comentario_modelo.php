@@ -1,5 +1,12 @@
 <?php
-
+/**
+ * Modelo de comentarios (tabla `comentarios`).
+ *
+ * Moderación: un comentario está "aprobado" (aprobado = 1, se muestra en el
+ * sitio) o "pendiente" (aprobado = 0). Aprobar / desaprobar es una baja
+ * lógica reversible: no se borra ningún comentario.
+ * Todas las consultas usan sentencias preparadas.
+ */
 
 /** Ejecuta una consulta preparada y devuelve todas las filas como arrays. */
 function comentario_consultar($conexion, $sql, $tipos = '', $parametros = array())
@@ -101,4 +108,75 @@ function comentarios_ranking_promedio($conexion, $id_producto)
         'promedio' => $cantidad > 0 ? round((float) $filas[0]['promedio'], 1) : null,
         'cantidad' => $cantidad,
     );
+}
+
+// ---------------------------------------------------------------------------
+// Alta de comentarios desde el sitio público
+// ---------------------------------------------------------------------------
+
+const COMENTARIO_EMAIL_MAX = 150;
+const COMENTARIO_TEXTO_MIN = 5;
+const COMENTARIO_TEXTO_MAX = 500;
+
+/**
+ * Valida los datos del formulario de comentario del Detalle.
+ * Devuelve el mensaje de error, o '' si está todo bien.
+ */
+function comentario_validar($conexion, $id_producto, $email, $comentario, $ranking)
+{
+    if ($email === '' || mb_strlen($email) > COMENTARIO_EMAIL_MAX
+        || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+        return 'Ingresá un email válido.';
+    }
+    if ($comentario === '') {
+        return 'El comentario es obligatorio.';
+    }
+    if (mb_strlen($comentario) < COMENTARIO_TEXTO_MIN) {
+        return 'El comentario debe tener al menos ' . COMENTARIO_TEXTO_MIN . ' caracteres.';
+    }
+    if (mb_strlen($comentario) > COMENTARIO_TEXTO_MAX) {
+        return 'El comentario no puede superar los ' . COMENTARIO_TEXTO_MAX . ' caracteres.';
+    }
+    if ($ranking < 1 || $ranking > 5) {
+        return 'Elegí un ranking entre 1 y 5.';
+    }
+    if (!comentario_producto_visible($conexion, $id_producto)) {
+        return 'El producto no está disponible.';
+    }
+    return '';
+}
+
+/** Solo se comenta un producto que el público pueda ver (producto, marca y categorías activos). */
+function comentario_producto_visible($conexion, $id_producto)
+{
+    $filas = comentario_consultar(
+        $conexion,
+        'SELECT pr.id
+         FROM productos pr
+         JOIN marcas m ON m.id = pr.marca_id AND m.activo = 1
+         JOIN categorias s ON s.id = pr.categoria_id AND s.activo = 1
+         LEFT JOIN categorias p ON p.id = s.categoria_padre_id
+         WHERE pr.id = ? AND pr.activo = 1
+           AND (s.categoria_padre_id IS NULL OR p.activo = 1)',
+        'i',
+        array($id_producto)
+    );
+    return count($filas) > 0;
+}
+
+/**
+ * Guarda un comentario nuevo. Queda pendiente de moderación (aprobado = 0)
+ * hasta que el administrador lo apruebe. Devuelve true si se guardó.
+ */
+function comentario_crear($conexion, $id_producto, $email, $comentario, $ranking, $ip)
+{
+    $stmt = mysqli_prepare(
+        $conexion,
+        'INSERT INTO comentarios (producto_id, email, comentario, ranking, ip, aprobado)
+         VALUES (?, ?, ?, ?, ?, 0)'
+    );
+    mysqli_stmt_bind_param($stmt, 'issis', $id_producto, $email, $comentario, $ranking, $ip);
+    $ok = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    return $ok;
 }
