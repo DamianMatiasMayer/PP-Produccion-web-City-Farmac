@@ -2,16 +2,43 @@
 $titulo = 'Marcas';
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
-require_once '../../datosTemporales/marcas.php';
+require_once '../../includes/conexion.php';
+require_once '../../modelos/marca_modelo.php';
 
-/** @var array $marcas */
+/** @var mysqli $conexion */
 
 $tipo = '';
 $mensaje = '';
+
+// Cambio de estado (baja/alta lógica) -> redirige para evitar reenvío del formulario (PRG)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cambiar_estado'])) {
+    $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+    if ($id > 0 && marca_cambiar_estado($conexion, $id)) {
+        header('Location: marcas.php?ok=estado');
+    } else {
+        header('Location: marcas.php?error=estado');
+    }
+    exit;
+}
+
+// Mensajes fijos según el resultado de la operación anterior
+$ok = $_GET['ok'] ?? '';
+$error = $_GET['error'] ?? '';
+if ($ok === 'estado') {
     $tipo = 'exito';
     $mensaje = 'Estado de la marca actualizado.';
+} elseif ($ok === 'creada') {
+    $tipo = 'exito';
+    $mensaje = 'Marca creada correctamente.';
+} elseif ($ok === 'modificada') {
+    $tipo = 'exito';
+    $mensaje = 'Marca modificada correctamente.';
+} elseif ($error === 'estado') {
+    $tipo = 'error';
+    $mensaje = 'No se pudo actualizar el estado de la marca.';
 }
+
+$marcas = marcas_listar($conexion);
 
 require_once '../../includes/admin/header.php';
 ?>
@@ -41,18 +68,18 @@ require_once '../../includes/admin/header.php';
                 <tbody>
                     <?php foreach ($marcas as $m) { ?>
                         <tr>
-                            <td><?php echo $m['id']; ?></td>
+                            <td><?php echo (int) $m['id']; ?></td>
                             <td><?php echo htmlspecialchars($m['nombre']); ?></td>
                             <td>
                                 <?php
-                                $activo = $m['activo'];
+                                $activo = (int) $m['activo'];
                                 include '../../includes/componentes/estado.php';
                                 ?>
                             </td>
                             <td class="acciones">
-                                <a href="marca_form.php?id=<?php echo $m['id']; ?>">Modificar</a>
+                                <a href="marca_form.php?id=<?php echo (int) $m['id']; ?>">Modificar</a>
                                 <?php
-                                $id_item = $m['id'];
+                                $id_item = (int) $m['id'];
                                 include '../../includes/componentes/boton_estado.php';
                                 ?>
                             </td>
