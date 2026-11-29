@@ -43,3 +43,61 @@ function catalogo_home($conexion)
             LIMIT 6";
     return catalogo_consultar($conexion, $sql);
 }
+
+function catalogo_marcas_activas($conexion)
+{
+    return catalogo_consultar(
+        $conexion,
+        'SELECT id, nombre, activo FROM marcas WHERE activo = 1 ORDER BY nombre'
+    );
+}
+
+function catalogo_listado($conexion, $categoria = '', $subcategoria = '', $marca = '', $orden = 'destacados')
+{
+    $sql = catalogo_sql_base();
+    $tipos = '';
+    $parametros = array();
+
+    if ($categoria !== '') {
+        $sql .= ' AND pc.nombre = ?';
+        $tipos .= 's';
+        $parametros[] = $categoria;
+    }
+    if ($subcategoria !== '') {
+        $sql .= ' AND sc.nombre = ?';
+        $tipos .= 's';
+        $parametros[] = $subcategoria;
+    }
+    if ($marca !== '') {
+        $sql .= ' AND m.nombre = ?';
+        $tipos .= 's';
+        $parametros[] = $marca;
+    }
+
+    $sql .= ' GROUP BY p.id';
+
+    $ordenes = array(
+        'destacados' => ' ORDER BY p.destacado DESC, ranking DESC, p.nombre ASC',
+        'ranking'    => ' ORDER BY ranking DESC, p.nombre ASC',
+        'az'         => ' ORDER BY p.nombre ASC',
+        'za'         => ' ORDER BY p.nombre DESC',
+    );
+    if (!isset($ordenes[$orden])) {
+        $orden = 'destacados';
+    }
+    $sql .= $ordenes[$orden];
+
+    return catalogo_consultar($conexion, $sql, $tipos, $parametros);
+
+}
+
+function catalogo_producto($conexion, $id)
+{
+    $filas = catalogo_consultar(
+        $conexion,
+        catalogo_sql_base() . ' AND p.id = ? GROUP BY p.id',
+        'i',
+        array($id)
+    );
+    return count($filas) > 0 ? $filas[0] : null;
+}

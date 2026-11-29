@@ -1,15 +1,21 @@
 <?php
 $titulo = 'Productos';
 require_once '../../config.php';
-require_once '../../datosTemporales/productos.php';
-require_once '../../datosTemporales/categorias.php';
-require_once '../../datosTemporales/marcas.php';
+require_once '../../includes/conexion.php';
+require_once '../../modelos/categoria_modelo.php';
+require_once '../../modelos/catalogo.php';
 
-/** @var array $productos */
-/** @var array $categorias */
-/** @var array $marcas */
+// Menú desde la base: solo categorías activas (nombre principal => nombres de subcategorías)
+$categorias = array();
+foreach (categorias_menu_publico($conexion) as $principal => $subs) {
+    $categorias[$principal] = array();
+    foreach ($subs as $sub) {
+        $categorias[$principal][] = $sub['nombre'];
+    }
+}
+$marcas = catalogo_marcas_activas($conexion);
 
-// ---- Filtros y orden (por GET), validados contra los datos conocidos ----
+// ---- Filtros y orden (por GET), validados contra los datos de la base ----
 $ordenes_validos = array('destacados', 'ranking', 'az', 'za');
 $orden = (isset($_GET['orden']) && in_array($_GET['orden'], $ordenes_validos, true)) ? $_GET['orden'] : 'destacados';
 
@@ -41,26 +47,8 @@ function url_listado($cambios)
     return 'listado.php' . (count($params) > 0 ? '?' . http_build_query($params) : '');
 }
 
-// ---- Filtrar: solo productos activos que cumplan los filtros ----
-$visibles = array();
-foreach ($productos as $p) {
-    if (!$p['activo']) { continue; }
-    if ($categoria_sel !== '' && $p['categoria'] !== $categoria_sel) { continue; }
-    if ($sub_sel !== '' && $p['subcategoria'] !== $sub_sel) { continue; }
-    if ($marca_sel !== '' && $p['marca'] !== $marca_sel) { continue; }
-    $visibles[] = $p;
-}
-
-// ---- Ordenar ----
-usort($visibles, function ($a, $b) use ($orden) {
-    if ($orden === 'az') { return strcasecmp($a['nombre'], $b['nombre']); }
-    if ($orden === 'za') { return strcasecmp($b['nombre'], $a['nombre']); }
-    if ($orden === 'ranking') { return $b['ranking'] - $a['ranking']; }
-    // destacados primero y luego el resto
-    if ($a['destacado'] !== $b['destacado']) { return $a['destacado'] ? -1 : 1; }
-    return $b['ranking'] - $a['ranking'];
-});
-$productos = $visibles;
+// ---- Productos: la base filtra, ordena y aplica la regla de visibilidad ----
+$productos = catalogo_listado($conexion, $categoria_sel, $sub_sel, $marca_sel, $orden);
 
 require_once '../../includes/publico/header.php';
 ?>

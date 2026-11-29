@@ -12,7 +12,7 @@ body {
 }
 
 main {
-    max-width: 1200px;
+    max-width: 1600px;
     margin: auto;
     padding: 2rem 1rem;
 }
@@ -24,42 +24,76 @@ h1 {
 }
 
 /*------------------Header------------------- */
-header {
-    background-color: #ffffff;
-    border-bottom: 1px solid #eaeaea;
-    padding: 1.25rem 2rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
+.encabezado {
+    background-color: #333333;
 }
 
-header a {
-    color: #2d2d2d;
+.encabezado a {
+    color: #ffffff;
     text-decoration: none;
 }
 
-header > a {
-    font-size: 1.6rem;
-    font-weight: 300;
-    letter-spacing: 0.05em;
+.encabezado-principal {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 1.25rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
 }
 
-nav ul {
+.logo {
+    grid-column: 2;
+    font-size: 2.2rem;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+}
+
+.logo strong {
+    font-weight: 500;
+}
+
+.icono-der {
+    justify-self: end;
+}
+
+.icono svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 1.5;
+}
+
+.menu-principal ul {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 2rem 1.1rem;
     display: flex;
-    gap: 1.5rem;
+    justify-content: center;
+    gap: 4rem;
 }
 
-nav a {
+.menu-principal a {
     font-size: 0.8rem;
+    font-weight: 500;
     text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
 
-nav a:hover {
+.menu-principal a:hover {
     text-decoration: underline;
+}
+
+/*------------------Barra de beneficios------------------- */
+.beneficios {
+    background-color: #f2f2f2;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6rem;
+    padding: 0.8rem 1rem;
+    font-size: 0.85rem;
 }
 
 /*------------------Grilla de productos------------------- */
@@ -107,8 +141,14 @@ nav a:hover {
     letter-spacing: 0.1em;
 }
 
+.tarjeta {
+    display: flex;
+    flex-direction: column;
+}
+
 /*------------------Botón ver más------------------- */
 .ver {
+    margin-top: auto;
     display: block;
     width: 100%;
     padding: 10px;
@@ -134,13 +174,54 @@ nav a:hover {
 }
 
 /*------------------Footer------------------- */
-footer {
-    background-color: #ffffff;
-    border-top: 1px solid #eaeaea;
-    color: #2d2d2d;
-    text-align: center;
+.pie {
+    background-color: #333333;
+    color: #ffffff;
+    margin-top: 3rem;
+}
+
+.pie a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.pie a:hover {
+    text-decoration: underline;
+}
+
+.pie-columnas {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 3rem 2rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+}
+
+.pie h2 {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.pie ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pie li {
+    margin-bottom: 0.6rem;
     font-size: 0.85rem;
-    padding: 2rem 1rem;
+}
+
+.pie-copy {
+    margin: 0;
+    padding: 1.5rem 1rem 2rem;
+    border-top: 1px solid #4a4a4a;
+    text-align: center;
+    font-size: 0.8rem;
 }
 
 /*------------------Listado------------------- */
@@ -212,39 +293,6 @@ footer {
     padding: 1rem;
 }
 
-
-
-@media screen and (min-width: 577px) {
-    header {
-        flex-direction: row;
-        justify-content: space-between;
-    }
-
-    .grilla {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    .barra-listado {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-    }
-}
-
-@media screen and (min-width: 993px) {
-    .grilla {
-        grid-template-columns: repeat(4, 1fr);
-    }
-
-    .contenido-listado {
-        grid-template-columns: 220px 1fr;
-    }
-
-    .listado .grilla {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
 /* Categorías desplegables en el listado */
 .filtros .categoria summary {
     cursor: pointer;
@@ -269,4 +317,81 @@ footer {
 .listado .vacio {
     padding: 3rem 1rem;
     text-align: center;
+}
+
+/*------------------Banner (carrusel Bootstrap)------------------- */
+.banner {
+    max-width: 1568px;
+    margin: 1rem auto 0;
+}
+
+.banner img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 1;
+    object-fit: cover;
+}
+
+/*------------------Responsive------------------- */
+@media screen and (max-width: 576px) {
+    .logo {
+        font-size: 1.6rem;
+    }
+
+    .menu-principal ul {
+        gap: 1.5rem;
+    }
+
+    .beneficios {
+        gap: 0.5rem 1.5rem;
+        font-size: 0.75rem;
+    }
+
+    .banner img {
+        aspect-ratio: 2 / 1;
+    }
+}
+
+@media screen and (min-width: 577px) {
+    .grilla {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .barra-listado {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .pie-columnas {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media screen and (min-width: 993px) {
+    .grilla {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .contenido-listado {
+        grid-template-columns: 220px 1fr;
+    }
+
+    .listado .grilla {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .pie-columnas {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+@media screen and (min-width: 1200px) {
+    .grilla {
+        grid-template-columns: repeat(6, 1fr);
+    }
+
+    .listado .grilla {
+        grid-template-columns: repeat(4, 1fr);
+    }
 }

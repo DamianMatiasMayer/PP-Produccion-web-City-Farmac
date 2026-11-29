@@ -1,56 +1,42 @@
 <?php
 require_once __DIR__ . '/../../config.php';
-require_once __DIR__ . '/../../datosTemporales/productos.php';
-require_once __DIR__ . '/../../datosTemporales/detalle_productos.php';
+require_once __DIR__ . '/../../includes/conexion.php';
+require_once __DIR__ . '/../../modelos/catalogo.php';
+require_once __DIR__ . '/../../modelos/comentario_modelo.php';
 
-/** @var array $productos */
-/** @var array $detalles */
-/** @var array $comentarios */
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
-// El producto se elige por la URL: detalle.php?id=3
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 1;
+// Solo productos visibles (regla de visibilidad); si no existe o no se puede mostrar, devuelve null
+$producto = catalogo_producto($conexion, $id);
 
-$producto = null;
-foreach ($productos as $item) {
-    if ($item['id'] === $id) {
-        $producto = $item;
-        break;
-    }
-}
-
-// Producto inexistente: aviso simple.
+// Producto inexistente o no visible: página 404 del sitio
 if ($producto === null) {
     http_response_code(404);
-    $titulo = 'Producto no encontrado';
-    require_once __DIR__ . '/../../includes/publico/header.php';
-    ?>
-    <main>
-        <h1>Producto no encontrado</h1>
-        <p><a href="<?php echo BASE_URL; ?>index.php">Volver al inicio</a></p>
-    </main>
-    <?php
-    require_once __DIR__ . '/../../includes/publico/footer.php';
+    require __DIR__ . '/404.php';
     exit;
 }
 
-$detalle = isset($detalles[$id])
-    ? $detalles[$id]
-    : array('modelo' => 'No disponible', 'descripcion' => 'Sin descripción disponible.');
-$lista   = isset($comentarios[$id]) ? $comentarios[$id] : array();
+// Datos extra del producto
+$detalle = array(
+    'modelo'      => $producto['modelo'] !== null ? $producto['modelo'] : 'No disponible',
+    'descripcion' => $producto['descripcion'],
+);
 
-// Ranking promedio: se calcula con los comentarios aprobados.
-// Si todavía no hay ninguno, se usa el ranking de ejemplo del producto.
-if (count($lista) > 0) {
-    $suma = 0;
-    foreach ($lista as $comentario) {
-        $suma += $comentario['valoracion'];
-    }
-    $promedio = round($suma / count($lista), 1);
-} else {
-    $promedio = $producto['ranking'];
+// Comentarios aprobados, con las claves que usa la vista
+$lista = array();
+foreach (comentarios_aprobados_de_producto($conexion, $id) as $c) {
+    $lista[] = array(
+        'email'      => $c['email'],
+        'comentario' => $c['comentario'],
+        'valoracion' => $c['ranking'],
+        'fecha'      => $c['fecha_creacion'],
+    );
 }
 
-// Mensaje simulado: en esta instancia el formulario no se envía a ningún lado.
+// Ranking promedio (solo comentarios aprobados), ya calculado en la consulta
+$promedio = $producto['ranking'];
+
+// Mensaje simulado: en esta instancia el formulario no se envía a ningún lado
 $enviado = ($_SERVER['REQUEST_METHOD'] === 'POST');
 
 $titulo = $producto['nombre'];
