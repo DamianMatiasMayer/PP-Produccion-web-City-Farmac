@@ -1,72 +1,66 @@
 <?php
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
-require_once '../../datosTemporales/productos.php';
-require_once '../../datosTemporales/detalle_productos.php';
-require_once '../../datosTemporales/categorias.php';
-require_once '../../datosTemporales/marcas.php';
+require_once '../../includes/conexion.php';
+require_once '../../modelos/producto_modelo.php';
 
-/** @var array $productos */
-/** @var array $detalles */
-/** @var array $categorias */
-/** @var array $marcas */
+/** @var mysqli $conexion */
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$producto = null;
-if ($id > 0) {
-    foreach ($productos as $p) {
-        if ($p['id'] === $id) {
-            $producto = $p;
-            break;
-        }
-    }
-}
+$producto = $id > 0 ? producto_obtener($conexion, $id) : null;
 $no_encontrado = ($id > 0 && $producto === null);
 $modo_edicion = ($producto !== null);
 
+// Valores iniciales del formulario (precargados al modificar)
 $valores = array(
-    'nombre'       => '',
-    'descripcion'  => '',
-    'precio'       => '',
-    'subcategoria' => '',
-    'marca'        => '',
-    'modelo'       => '',
-    'destacado'    => false,
+    'nombre'       => $modo_edicion ? $producto['nombre'] : '',
+    'descripcion'  => $modo_edicion ? $producto['descripcion'] : '',
+    'precio'       => $modo_edicion ? $producto['precio'] : '',
+    'categoria_id' => $modo_edicion ? (int) $producto['categoria_id'] : 0,
+    'marca_id'     => $modo_edicion ? (int) $producto['marca_id'] : 0,
+    'modelo'       => $modo_edicion ? (string) $producto['modelo'] : '',
+    'destacado'    => $modo_edicion ? (bool) $producto['destacado'] : false,
 );
-
-if ($modo_edicion) {
-    $valores['nombre']       = $producto['nombre'];
-    $valores['descripcion']  = isset($detalles[$id]) ? $detalles[$id]['descripcion'] : '';
-    $valores['precio']       = $producto['precio'];
-    $valores['subcategoria'] = $producto['subcategoria'];
-    $valores['marca']        = $producto['marca'];
-    $valores['modelo']       = isset($detalles[$id]) ? $detalles[$id]['modelo'] : '';
-    $valores['destacado']    = $producto['destacado'];
-}
-
 
 $tipo = '';
 $mensaje = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$no_encontrado) {
     $valores['nombre']       = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
     $valores['descripcion']  = isset($_POST['descripcion']) ? trim($_POST['descripcion']) : '';
-    $valores['precio']       = isset($_POST['precio']) ? trim($_POST['precio']) : '';
-    $valores['subcategoria'] = isset($_POST['subcategoria']) ? $_POST['subcategoria'] : '';
-    $valores['marca']        = isset($_POST['marca']) ? $_POST['marca'] : '';
+    $valores['precio']       = isset($_POST['precio']) ? str_replace(',', '.', trim($_POST['precio'])) : '';
+    $valores['categoria_id'] = isset($_POST['categoria_id']) ? (int) $_POST['categoria_id'] : 0;
+    $valores['marca_id']     = isset($_POST['marca_id']) ? (int) $_POST['marca_id'] : 0;
     $valores['modelo']       = isset($_POST['modelo']) ? trim($_POST['modelo']) : '';
     $valores['destacado']    = isset($_POST['destacado']);
+    $archivo = $_FILES['imagen'] ?? null;
+    $imagen = '';
 
-    if ($valores['nombre'] === '') {
-        $tipo = 'error';
-        $mensaje = 'El nombre es obligatorio.';
-    } elseif (!is_numeric($valores['precio']) || $valores['precio'] <= 0) {
-        $tipo = 'error';
-        $mensaje = 'El precio debe ser un número mayor a cero.';
-    } else {
-        $tipo = 'exito';
-        $mensaje = 'Producto guardado correctamente.';
+    $error = producto_validar($conexion, $valores, $archivo, $producto);
+    if ($error === '') {
+        $hay_archivo = ($archivo !== null && $archivo['error'] !== UPLOAD_ERR_NO_FILE);
+        if ($hay_archivo) {
+            $imagen = producto_guardar_imagen($archivo);
+            if ($imagen === '') {
+                $error = 'No se pudo guardar la imagen. Intentá nuevamente.';
+            }
+        }
     }
+    if ($error === '') {
+        $guardado = $modo_edicion
+            ? producto_actualizar($conexion, $id, $valores, $imagen)
+            : producto_crear($conexion, $valores, $imagen);
+        if ($guardado) {
+            header('Location: productos.php?ok=' . ($modo_edicion ? 'modificado' : 'creado'));
+            exit;
+        }
+        $error = 'No se pudo guardar el producto. Intentá nuevamente.';
+    }
+    $tipo = 'error';
+    $mensaje = $error;
 }
+
+$arbol = producto_arbol_categorias($conexion, true, $valores['categoria_id']);
+$marcas = producto_marcas_opciones($conexion, $modo_edicion ? (int) $producto['marca_id'] : 0);
 
 if ($no_encontrado) {
     $titulo = 'Producto no encontrado';
@@ -91,7 +85,7 @@ require_once '../../includes/admin/header.php';
         <form class="formulario" method="POST" enctype="multipart/form-data">
             <div class="campo">
                 <label for="nombre">Nombre</label>
-                <input type="text" name="nombre" id="nombre" required maxlength="100"
+                <input type="text" name="nombre" id="nombre" required maxlength="<?php echo PRODUCTO_NOMBRE_MAX; ?>"
                        value="<?php echo htmlspecialchars($valores['nombre']); ?>">
             </div>
 
@@ -102,20 +96,20 @@ require_once '../../includes/admin/header.php';
 
             <div class="campo">
                 <label for="precio">Precio</label>
-                <input type="number" name="precio" id="precio" required min="1" step="1"
-                       value="<?php echo htmlspecialchars($valores['precio']); ?>">
+                <input type="number" name="precio" id="precio" required min="0.01" step="0.01"
+                       value="<?php echo htmlspecialchars((string) $valores['precio']); ?>">
             </div>
 
             <div class="campo">
-                <label for="subcategoria">Categoría</label>
-                <select name="subcategoria" id="subcategoria" required>
+                <label for="categoria_id">Categoría</label>
+                <select name="categoria_id" id="categoria_id" required>
                     <option value="">Seleccioná una categoría</option>
-                    <?php foreach ($categorias as $principal => $subcategorias) { ?>
-                        <optgroup label="<?php echo htmlspecialchars($principal); ?>">
-                            <?php foreach ($subcategorias as $sub) { ?>
-                                <option value="<?php echo htmlspecialchars($sub); ?>"
-                                    <?php echo ($sub === $valores['subcategoria']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($sub); ?>
+                    <?php foreach ($arbol as $principal) { ?>
+                        <optgroup label="<?php echo htmlspecialchars($principal['nombre']); ?>">
+                            <?php foreach ($principal['subs'] as $sub) { ?>
+                                <option value="<?php echo $sub['id']; ?>"
+                                    <?php echo ($sub['id'] === $valores['categoria_id']) ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($sub['nombre']); ?>
                                 </option>
                             <?php } ?>
                         </optgroup>
@@ -124,31 +118,29 @@ require_once '../../includes/admin/header.php';
             </div>
 
             <div class="campo">
-                <label for="marca">Marca</label>
-                <select name="marca" id="marca" required>
+                <label for="marca_id">Marca</label>
+                <select name="marca_id" id="marca_id" required>
                     <option value="">Seleccioná una marca</option>
-                   <?php foreach ($marcas as $marca) { ?>
-                        <?php if ($marca['activo']) { ?>
-                            <option value="<?php echo htmlspecialchars($marca['nombre']); ?>"
-                                <?php echo ($marca['nombre'] === $valores['marca']) ? 'selected' : ''; ?>>
-                                <?php echo htmlspecialchars($marca['nombre']); ?>
-                            </option>
-                        <?php } ?>
-                <?php } ?>
+                    <?php foreach ($marcas as $m) { ?>
+                        <option value="<?php echo (int) $m['id']; ?>"
+                            <?php echo ((int) $m['id'] === $valores['marca_id']) ? 'selected' : ''; ?>>
+                            <?php echo htmlspecialchars($m['nombre']); ?>
+                        </option>
+                    <?php } ?>
                 </select>
             </div>
 
             <div class="campo">
                 <label for="modelo">Modelo</label>
-                <input type="text" name="modelo" id="modelo" maxlength="80"
+                <input type="text" name="modelo" id="modelo" maxlength="<?php echo PRODUCTO_MODELO_MAX; ?>"
                        value="<?php echo htmlspecialchars($valores['modelo']); ?>">
             </div>
 
             <div class="campo">
-                <label for="imagen">Imagen</label>
+                <label for="imagen">Imagen (JPG, PNG o WEBP, hasta 2 MB)</label>
                 <?php if ($modo_edicion) { ?>
                     <img class="vista-previa"
-                         src="<?php echo BASE_URL; ?>assets/img/<?php echo $producto['imagen']; ?>"
+                         src="<?php echo BASE_URL; ?>assets/img/<?php echo htmlspecialchars($producto['imagen']); ?>"
                          alt="Imagen actual de <?php echo htmlspecialchars($producto['nombre']); ?>">
                 <?php } ?>
                 <input type="file" name="imagen" id="imagen" accept="image/png, image/jpeg, image/webp"
