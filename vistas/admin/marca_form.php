@@ -1,23 +1,17 @@
 <?php
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
-require_once '../../datosTemporales/marcas.php';
+require_once '../../includes/conexion.php';
+require_once '../../modelos/marca_modelo.php';
 
-/** @var array $marcas */
+/** @var mysqli $conexion */
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$marca = null;
-if ($id > 0) {
-    foreach ($marcas as $m) {
-        if ($m['id'] === $id) {
-            $marca = $m;
-            break;
-        }
-    }
-}
+$marca = $id > 0 ? marca_obtener($conexion, $id) : null;
 $no_encontrada = ($id > 0 && $marca === null);
 $modo_edicion = ($marca !== null);
 
+// Valores iniciales del formulario (precargados al modificar)
 $nombre = $modo_edicion ? $marca['nombre'] : '';
 
 $tipo = '';
@@ -25,12 +19,22 @@ $mensaje = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$no_encontrada) {
     $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
 
-    if ($nombre === '') {
+    $error = marca_validar($conexion, $nombre, $id);
+    if ($error !== '') {
+        // Se vuelve a mostrar el formulario con lo que escribió el usuario
         $tipo = 'error';
-        $mensaje = 'El nombre es obligatorio.';
+        $mensaje = $error;
     } else {
-        $tipo = 'exito';
-        $mensaje = 'Marca guardada correctamente.';
+        $guardado = $modo_edicion
+            ? marca_actualizar($conexion, $id, $nombre)
+            : marca_crear($conexion, $nombre);
+
+        if ($guardado) {
+            header('Location: marcas.php?ok=' . ($modo_edicion ? 'modificada' : 'creada'));
+            exit;
+        }
+        $tipo = 'error';
+        $mensaje = 'No se pudo guardar la marca. Intentá nuevamente.';
     }
 }
 
@@ -57,7 +61,7 @@ require_once '../../includes/admin/header.php';
         <form class="formulario" method="POST">
             <div class="campo">
                 <label for="nombre">Nombre</label>
-                <input type="text" name="nombre" id="nombre" required maxlength="60"
+                <input type="text" name="nombre" id="nombre" required maxlength="<?php echo MARCA_NOMBRE_MAX; ?>"
                        value="<?php echo htmlspecialchars($nombre); ?>">
             </div>
 
