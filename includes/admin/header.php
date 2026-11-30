@@ -28,9 +28,21 @@ $secciones_menu = array(
 </head>
 <body>
     <header class="panel-header">
-        <a href="<?php echo BASE_URL; ?>vistas/admin/inicio.php"><?php echo NOMBRE_SITIO; ?> · Panel</a>
+        <div class="panel-header-principal">
+            <a class="panel-logo" href="<?php echo BASE_URL; ?>vistas/admin/inicio.php">
+                <strong>CITY</strong>FARMAC <span>Panel</span>
+            </a>
+
+            <div class="panel-acciones">
+                <a href="<?php echo BASE_URL; ?>index.php">Ver sitio</a>
+                <?php if ($mostrar_menu) { ?>
+                    <a href="<?php echo BASE_URL; ?>vistas/admin/salir.php">Salir</a>
+                <?php } ?>
+            </div>
+        </div>
+
         <?php if ($mostrar_menu) { ?>
-        <nav aria-label="Secciones del panel">
+        <nav class="panel-menu" aria-label="Secciones del panel">
             <ul>
                 <?php foreach ($secciones_menu as $archivo => $seccion) { ?>
                     <?php $activa = in_array($pagina_actual, $seccion[1], true); ?>
@@ -39,7 +51,6 @@ $secciones_menu = array(
                            <?php if ($activa) { echo 'class="activo" aria-current="page"'; } ?>><?php echo $seccion[0]; ?></a>
                     </li>
                 <?php } ?>
-                <li><a href="<?php echo BASE_URL; ?>vistas/admin/salir.php">Salir</a></li>
             </ul>
         </nav>
         <?php } ?>
