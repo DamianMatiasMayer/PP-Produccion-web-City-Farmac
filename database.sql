@@ -48,3 +48,36 @@ CREATE TABLE comentarios (
     CONSTRAINT chk_comentarios_ranking
         CHECK (ranking BETWEEN 1 AND 5)
 ) ENGINE=InnoDB;
+
+CREATE TABLE perfiles (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(60) NOT NULL,
+    activo TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+CREATE TABLE secciones (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(60) NOT NULL,
+    clave VARCHAR(30) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE perfil_seccion (
+    perfil_id INT UNSIGNED NOT NULL,
+    seccion_id INT UNSIGNED NOT NULL,
+    PRIMARY KEY (perfil_id, seccion_id),
+    CONSTRAINT fk_ps_perfil
+        FOREIGN KEY (perfil_id) REFERENCES perfiles(id),
+    CONSTRAINT fk_ps_seccion
+        FOREIGN KEY (seccion_id) REFERENCES secciones(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE usuarios (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    perfil_id INT UNSIGNED NULL,
+    activo TINYINT(1) NOT NULL DEFAULT 1,
+    CONSTRAINT fk_usuarios_perfil
+        FOREIGN KEY (perfil_id) REFERENCES perfiles(id)
+) ENGINE=InnoDB;

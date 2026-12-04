@@ -77,3 +77,27 @@ INSERT INTO comentarios (id, producto_id, email, comentario, ranking, ip, aproba
 (28,18,'gaston.cabrera@mail.com','Protege bien pero mancha la ropa.',3,'192.168.0.37',1,'2026-10-28 19:20:00'),
 (29,19,'pilar.rios@mail.com','Muy bueno para el gimnasio.',4,'192.168.0.38',1,'2026-10-29 10:05:00'),
 (30,20,'lautaro.franco@mail.com','No me gustó el aroma.',1,'192.168.0.39',0,'2026-10-30 15:55:00');
+
+INSERT INTO secciones (nombre, clave) VALUES
+('Productos','productos'),
+('Categorías','categorias'),
+('Marcas','marcas'),
+('Comentarios','comentarios'),
+('Usuarios','usuarios'),
+('Perfiles','perfiles');
+
+INSERT INTO perfiles (nombre) VALUES ('Administrador'), ('Editor');
+
+INSERT INTO perfil_seccion (perfil_id, seccion_id)
+SELECT p.id, s.id
+FROM perfiles p, secciones s
+WHERE p.nombre = 'Administrador';
+
+INSERT INTO perfil_seccion (perfil_id, seccion_id)
+SELECT p.id, s.id
+FROM perfiles p, secciones s
+WHERE p.nombre = 'Editor' AND s.clave IN ('productos', 'comentarios');
+
+INSERT INTO usuarios (nombre, email, password, perfil_id, activo) VALUES
+('Administrador', 'admin@cityfarmac.com', '$2y$10$8ydBK36dhqUUhvLqpm512.vy0QQfzKrbx1oi6SoDCjXgw/fL0znGK', (SELECT id FROM perfiles WHERE nombre = 'Administrador'), 1),
+('Editor', 'editor@cityfarmac.com', '$2y$10$jrXW024pyj2h8VXRsulPEOGivN94Cgj20tkR2lxcKeP5bsbCz2VRK', (SELECT id FROM perfiles WHERE nombre = 'Editor'), 1);
