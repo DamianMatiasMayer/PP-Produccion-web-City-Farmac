@@ -2,9 +2,13 @@
 $titulo = 'Ingresar';
 $mostrar_menu = false;
 require_once '../../config.php';
+require_once '../../includes/conexion.php';
+require_once '../../modelos/usuario_modelo.php';
 session_start();
 
-if (isset($_SESSION['usuario'])) {
+/** @var mysqli $conexion */
+
+if (isset($_SESSION['usuario_id'])) {
     header('Location: inicio.php');
     exit();
 }
@@ -15,13 +19,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = isset($_POST['email']) ? trim($_POST['email']) : '';
     $clave = isset($_POST['clave']) ? $_POST['clave'] : '';
 
-    if ($email === ADMIN_EMAIL && $clave === ADMIN_CLAVE) {
-        $_SESSION['usuario'] = $email;
-        header('Location: inicio.php');
-        exit();
-    } else {
+    $usuario = usuario_obtener_por_email($conexion, $email);
+
+    if ($usuario === null || !password_verify($clave, $usuario['password'])) {
         $tipo = 'error';
         $mensaje = 'Email o contraseña incorrectos.';
+    } elseif ((int) $usuario['activo'] !== 1) {
+        $tipo = 'error';
+        $mensaje = 'Tu cuenta está inactiva. Consultá con un administrador.';
+    } elseif ($usuario['perfil_id'] === null || (int) $usuario['perfil_activo'] !== 1) {
+        $tipo = 'error';
+        $mensaje = 'Tu cuenta todavía no tiene un perfil asignado.';
+    } else {
+        session_regenerate_id(true);
+        $_SESSION['usuario_id'] = (int) $usuario['id'];
+        $_SESSION['usuario'] = $usuario['nombre'];
+        $_SESSION['perfil_id'] = (int) $usuario['perfil_id'];
+        header('Location: inicio.php');
+        exit();
     }
 }
 
