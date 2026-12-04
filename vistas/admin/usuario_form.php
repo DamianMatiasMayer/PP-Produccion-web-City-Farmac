@@ -1,30 +1,24 @@
 <?php
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
-require_once '../../datosTemporales/usuarios.php';
-require_once '../../datosTemporales/perfiles.php';
+require_once '../../includes/conexion.php';
+require_once '../../modelos/usuario_modelo.php';
+require_once '../../modelos/perfil_modelo.php';
 
-/** @var array $usuarios */
-/** @var array $perfiles */
+/** @var mysqli $conexion */
 
 // usuario_form.php        -> alta de un usuario nuevo
 // usuario_form.php?id=2   -> modificación del usuario 2
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$usuario = null;
-if ($id > 0) {
-    foreach ($usuarios as $u) {
-        if ($u['id'] === $id) {
-            $usuario = $u;
-            break;
-        }
-    }
-}
+$usuario = $id > 0 ? usuario_obtener($conexion, $id) : null;
 $no_encontrado = ($id > 0 && $usuario === null);
 $modo_edicion = ($usuario !== null);
 
 $nombre = $modo_edicion ? $usuario['nombre'] : '';
 $email = $modo_edicion ? $usuario['email'] : '';
-$perfil_id = $modo_edicion ? $usuario['perfil_id'] : 0;
+$perfil_id = $modo_edicion ? (int) $usuario['perfil_id'] : 0;
+
+$perfiles = perfiles_activos_listar($conexion);
 
 $tipo = '';
 $mensaje = '';
@@ -34,24 +28,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$no_encontrado) {
     $clave = isset($_POST['clave']) ? $_POST['clave'] : '';
     $perfil_id = isset($_POST['perfil']) ? (int) $_POST['perfil'] : 0;
 
-    if ($nombre === '') {
+    $error = usuario_validar($conexion, $nombre, $email, $clave, $perfil_id, $id);
+    if ($error !== '') {
+        // Se vuelve a mostrar el formulario con lo que escribió el usuario
         $tipo = 'error';
-        $mensaje = 'El nombre es obligatorio.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $tipo = 'error';
-        $mensaje = 'Ingresá un email válido.';
-    } elseif (!$modo_edicion && strlen($clave) < 8) {
-        $tipo = 'error';
-        $mensaje = 'La contraseña debe tener al menos 8 caracteres.';
-    } elseif ($modo_edicion && $clave !== '' && strlen($clave) < 8) {
-        $tipo = 'error';
-        $mensaje = 'La nueva contraseña debe tener al menos 8 caracteres.';
-    } elseif ($perfil_id === 0) {
-        $tipo = 'error';
-        $mensaje = 'Seleccioná un perfil.';
+        $mensaje = $error;
     } else {
-        $tipo = 'exito';
-        $mensaje = 'Usuario guardado correctamente.';
+        $guardado = $modo_edicion
+            ? usuario_actualizar($conexion, $id, $nombre, $email, $clave, $perfil_id)
+            : usuario_crear($conexion, $nombre, $email, $clave, $perfil_id);
+
+        if ($guardado) {
+            // Si el usuario se modificó a sí mismo, se actualiza su perfil en la sesión
+            if ($modo_edicion && $id === (int) $_SESSION['usuario_id']) {
+                $_SESSION['perfil_id'] = $perfil_id;
+                $_SESSION['usuario'] = $nombre;
+            }
+            header('Location: usuarios.php?ok=' . ($modo_edicion ? 'modificado' : 'creado'));
+            exit;
+        }
+        $tipo = 'error';
+        $mensaje = 'No se pudo guardar el usuario. Intentá nuevamente.';
     }
 }
 
@@ -81,22 +78,22 @@ require_once '../../includes/admin/header.php';
             <div class="campo">
                 <label for="nombre">Nombre</label>
                 <input type="text" name="nombre" id="nombre" required maxlength="100"
-                       autocomplete="name"
-                       value="<?php echo htmlspecialchars($nombre); ?>">
+                    autocomplete="name"
+                    value="<?php echo htmlspecialchars($nombre); ?>">
             </div>
 
             <div class="campo">
                 <label for="email">Email</label>
                 <input type="email" name="email" id="email" required maxlength="120"
-                       autocomplete="email"
-                       value="<?php echo htmlspecialchars($email); ?>">
+                    autocomplete="email"
+                    value="<?php echo htmlspecialchars($email); ?>">
             </div>
 
             <div class="campo">
                 <label for="clave">Contraseña</label>
                 <input type="password" name="clave" id="clave" minlength="8" maxlength="60"
-                       autocomplete="new-password"
-                       <?php echo $modo_edicion ? '' : 'required'; ?>>
+                    autocomplete="new-password"
+                    <?php echo $modo_edicion ? '' : 'required'; ?>>
                 <?php if ($modo_edicion) { ?>
                     <small>Dejala vacía para mantener la contraseña actual.</small>
                 <?php } ?>
@@ -104,11 +101,11 @@ require_once '../../includes/admin/header.php';
 
             <div class="campo">
                 <label for="perfil">Perfil</label>
-                <select name="perfil" id="perfil" required>
-                    <option value="">Seleccioná un perfil</option>
+                <select name="perfil" id="perfil">
+                    <option value="0">Sin perfil</option>
                     <?php foreach ($perfiles as $p) { ?>
-                        <option value="<?php echo $p['id']; ?>"
-                            <?php echo ($p['id'] === $perfil_id) ? 'selected' : ''; ?>>
+                        <option value="<?php echo (int) $p['id']; ?>"
+                            <?php echo ((int) $p['id'] === $perfil_id) ? 'selected' : ''; ?>>
                             <?php echo htmlspecialchars($p['nombre']); ?>
                         </option>
                     <?php } ?>

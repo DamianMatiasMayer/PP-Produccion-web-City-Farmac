@@ -10,12 +10,13 @@ require_once '../../includes/admin/header.php';
     <p>Sesión iniciada como <strong><?php echo isset($_SESSION['usuario']) ? htmlspecialchars($_SESSION['usuario']) : 'invitado'; ?></strong>.</p>
 
     <ul class="accesos">
-        <li><a href="productos.php">Productos</a></li>
-        <li><a href="categorias.php">Categorías</a></li>
-        <li><a href="marcas.php">Marcas</a></li>
-        <li><a href="comentarios.php">Comentarios</a></li>
-        <li><a href="usuarios.php">Usuarios</a></li>
-        <li><a href="perfiles.php">Perfiles</a></li>
+        <?php foreach ($secciones_menu as $archivo => $seccion) {
+            $clave_seccion = isset($secciones_pagina[$archivo]) ? $secciones_pagina[$archivo] : null;
+            if ($clave_seccion === null || !in_array($clave_seccion, $secciones_permitidas, true)) {
+                continue;
+            } ?>
+            <li><a href="<?php echo $archivo; ?>"><?php echo $seccion[0]; ?></a></li>
+        <?php } ?>
     </ul>
 </main>
 

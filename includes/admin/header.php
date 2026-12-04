@@ -1,4 +1,5 @@
 <?php
+
 /** @var string $titulo */
 $mostrar_menu = isset($mostrar_menu) ? $mostrar_menu : true;
 
@@ -16,6 +17,7 @@ $secciones_menu = array(
 ?>
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,6 +28,7 @@ $secciones_menu = array(
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/admin.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/login.css">
 </head>
+
 <body>
     <header class="panel-header">
         <div class="panel-header-principal">
@@ -42,16 +45,24 @@ $secciones_menu = array(
         </div>
 
         <?php if ($mostrar_menu) { ?>
-        <nav class="panel-menu" aria-label="Secciones del panel">
-            <ul>
-                <?php foreach ($secciones_menu as $archivo => $seccion) { ?>
-                    <?php $activa = in_array($pagina_actual, $seccion[1], true); ?>
-                    <li>
-                        <a href="<?php echo BASE_URL; ?>vistas/admin/<?php echo $archivo; ?>"
-                           <?php if ($activa) { echo 'class="activo" aria-current="page"'; } ?>><?php echo $seccion[0]; ?></a>
-                    </li>
-                <?php } ?>
-            </ul>
-        </nav>
+            <nav class="panel-menu" aria-label="Secciones del panel">
+                <ul>
+                    <?php foreach ($secciones_menu as $archivo => $seccion) { ?>
+                        <?php
+                        $clave_seccion = isset($secciones_pagina[$archivo]) ? $secciones_pagina[$archivo] : null;
+                        if ($clave_seccion !== null && !in_array($clave_seccion, $secciones_permitidas, true)) {
+                            continue;
+                        }
+                        ?>
+                        <?php $activa = in_array($pagina_actual, $seccion[1], true); ?>
+                        <li>
+                            <a href="<?php echo BASE_URL; ?>vistas/admin/<?php echo $archivo; ?>"
+                                <?php if ($activa) {
+                                    echo 'class="activo" aria-current="page"';
+                                } ?>><?php echo $seccion[0]; ?></a>
+                        </li>
+                    <?php } ?>
+                </ul>
+            </nav>
         <?php } ?>
     </header>
