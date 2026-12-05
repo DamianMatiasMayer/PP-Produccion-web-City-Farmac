@@ -1,26 +1,21 @@
 <?php
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
-require_once '../../datosTemporales/perfiles.php';
+require_once '../../includes/conexion.php';
+require_once '../../modelos/perfil_modelo.php';
 
-/** @var array $perfiles */
-/** @var array $secciones_panel */
+/** @var mysqli $conexion */
 
-
-
+// perfil_form.php        -> alta de un perfil nuevo
+// perfil_form.php?id=2   -> modificación del perfil 2
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$perfil = null;
-if ($id > 0) {
-    foreach ($perfiles as $p) {
-        if ($p['id'] === $id) {
-            $perfil = $p;
-            break;
-        }
-    }
-}
+$perfil = $id > 0 ? perfil_obtener($conexion, $id) : null;
 $no_encontrado = ($id > 0 && $perfil === null);
 $modo_edicion = ($perfil !== null);
 
+$secciones_panel = secciones_panel_listar($conexion);
+
+// Valores iniciales del formulario (precargados al modificar)
 $nombre = $modo_edicion ? $perfil['nombre'] : '';
 $seleccionadas = $modo_edicion ? $perfil['secciones'] : array();
 
@@ -32,16 +27,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$no_encontrado) {
     // Solo se aceptan secciones que existen en el panel
     $seleccionadas = array_values(array_intersect(array_keys($secciones_panel), $enviadas));
 
-    if ($nombre === '') {
-        $tipo = 'error';
-        $mensaje = 'El nombre del perfil es obligatorio.';
-    } elseif (count($seleccionadas) === 0) {
-        $tipo = 'error';
-        $mensaje = 'Seleccioná al menos una sección del panel.';
-    } else {
-        $tipo = 'exito';
-        $mensaje = 'Perfil guardado correctamente.';
+    $error = perfil_validar($conexion, $nombre, $seleccionadas, $id);
+    if ($error === '') {
+        $guardado = $modo_edicion
+            ? perfil_actualizar($conexion, $id, $nombre, $seleccionadas)
+            : perfil_crear($conexion, $nombre, $seleccionadas);
+        if ($guardado) {
+            header('Location: perfiles.php?ok=' . ($modo_edicion ? 'modificado' : 'creado'));
+            exit;
+        }
+        $error = 'No se pudo guardar el perfil. Intentá nuevamente.';
     }
+    // Hubo un error: se vuelve a mostrar el formulario con lo que escribió el usuario
+    $tipo = 'error';
+    $mensaje = $error;
 }
 
 if ($no_encontrado) {
@@ -70,7 +69,7 @@ require_once '../../includes/admin/header.php';
         <form class="formulario" method="POST">
             <div class="campo">
                 <label for="nombre">Nombre del perfil</label>
-                <input type="text" name="nombre" id="nombre" required maxlength="60"
+                <input type="text" name="nombre" id="nombre" required maxlength="<?php echo PERFIL_NOMBRE_MAX; ?>"
                        value="<?php echo htmlspecialchars($nombre); ?>">
             </div>
 
@@ -79,10 +78,10 @@ require_once '../../includes/admin/header.php';
                 <?php foreach ($secciones_panel as $clave => $nombre_seccion) { ?>
                     <div class="campo-check">
                         <input type="checkbox" name="secciones[]"
-                               id="seccion-<?php echo $clave; ?>"
-                               value="<?php echo $clave; ?>"
+                               id="seccion-<?php echo htmlspecialchars($clave); ?>"
+                               value="<?php echo htmlspecialchars($clave); ?>"
                                <?php echo in_array($clave, $seleccionadas, true) ? 'checked' : ''; ?>>
-                        <label for="seccion-<?php echo $clave; ?>"><?php echo htmlspecialchars($nombre_seccion); ?></label>
+                        <label for="seccion-<?php echo htmlspecialchars($clave); ?>"><?php echo htmlspecialchars($nombre_seccion); ?></label>
                     </div>
                 <?php } ?>
             </fieldset>
