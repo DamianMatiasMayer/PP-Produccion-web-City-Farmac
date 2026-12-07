@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/conexion.php';
 require_once __DIR__ . '/../../modelos/catalogo.php';
 require_once __DIR__ . '/../../modelos/comentario_modelo.php';
+require_once __DIR__ . '/../../servicios/comentario_servicio.php';
 
 /** @var mysqli $conexion */
 
@@ -31,17 +32,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form_texto      = isset($_POST['comentario']) ? trim($_POST['comentario']) : '';
 
     $ranking = ctype_digit($form_valoracion) ? (int) $form_valoracion : 0;
-    $error = comentario_validar($conexion, $id, $form_email, $form_texto, $ranking);
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
 
+    $error = comentario_registrar_publico($conexion, $id, $form_email, $form_texto, $ranking, $ip);
     if ($error === '') {
-        $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
-        if (comentario_crear($conexion, $id, $form_email, $form_texto, $ranking, $ip)) {
-            header('Location: detalle.php?id=' . $id . '&ok=comentario#titulo-nuevo-comentario');
-            exit;
-        }
-        $error = 'No se pudo guardar el comentario. Intentá nuevamente.';
+        header('Location: detalle.php?id=' . $id . '&ok=comentario#titulo-nuevo-comentario');
+        exit;
     }
-    // Hubo un error: se vuelve a mostrar el formulario con lo que escribió el usuario
+    // Hubo un error (o se alcanzó el límite diario): se vuelve a mostrar el formulario
+    // con lo que escribió el usuario
     $tipo = 'error';
     $mensaje = $error;
 } elseif (isset($_GET['ok']) && $_GET['ok'] === 'comentario') {

@@ -146,6 +146,18 @@ function comentario_validar($conexion, $id_producto, $email, $comentario, $ranki
     return '';
 }
 
+/** Indica si esa IP ya dejó un comentario hoy (límite: 1 comentario por IP por día). */
+function comentario_ip_alcanzo_limite_diario($conexion, $ip)
+{
+    $filas = comentario_consultar(
+        $conexion,
+        'SELECT COUNT(*) AS total FROM comentarios WHERE ip = ? AND fecha_creacion >= CURDATE()',
+        's',
+        array($ip)
+    );
+    return (int) $filas[0]['total'] > 0;
+}
+
 /** Solo se comenta un producto que el público pueda ver (producto, marca y categorías activos). */
 function comentario_producto_visible($conexion, $id_producto)
 {
