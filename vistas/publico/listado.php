@@ -46,17 +46,16 @@ require_once __DIR__ . '/../../includes/publico/header.php';
         <aside class="filtros">
             <h2>Categorías</h2>
             <ul>
-                <li><a href="<?php echo url_listado(array('categoria' => '', 'subcategoria' => '')); ?>">Todas</a></li>
-                <?php foreach ($categorias as $principal => $subcategorias) { ?>
+                <li><a href="<?php echo CatalogoControlador::urlListado($datos, array('categoria' => '', 'subcategoria' => '')); ?>">Todas</a></li>                <?php foreach ($categorias as $principal => $subcategorias) { ?>
                     <li class="categoria">
                         <!-- La categoría seleccionada se muestra desplegada; las demás, cerradas -->
                         <details <?php echo $principal === $categoria_sel ? 'open' : ''; ?>>
                             <summary><?php echo htmlspecialchars($principal); ?></summary>
                             <ul class="subcategorias">
-                                <li><a href="<?php echo url_listado(array('categoria' => $principal, 'subcategoria' => '')); ?>">Ver todo</a></li>
+                                    <li><a href="<?php echo CatalogoControlador::urlListado($datos, array('categoria' => $principal, 'subcategoria' => '')); ?>">Ver todo</a></li>
                                 <?php foreach ($subcategorias as $sub) { ?>
                                     <li>
-                                        <a href="<?php echo url_listado(array('categoria' => $principal, 'subcategoria' => $sub)); ?>"
+                                        <a href="<?php echo CatalogoControlador::urlListado($datos, array('categoria' => $principal, 'subcategoria' => $sub)); ?>"
                                            <?php echo ($principal === $categoria_sel && $sub === $sub_sel) ? 'class="activo" aria-current="true"' : ''; ?>><?php echo htmlspecialchars($sub); ?></a>
                                     </li>
                                 <?php } ?>
