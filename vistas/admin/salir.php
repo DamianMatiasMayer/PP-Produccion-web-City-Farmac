@@ -1,7 +1,5 @@
 <?php
-require_once '../../config.php';
-session_start();
-unset($_SESSION['usuario']);
-session_destroy();
-header('Location: login.php');
-exit();
+require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../controladores/AuthControlador.php';
+
+AuthControlador::salir();

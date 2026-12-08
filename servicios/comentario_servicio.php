@@ -1,11 +1,12 @@
 <?php
 require_once __DIR__ . '/../modelos/comentario_modelo.php';
+require_once __DIR__ . '/../validacion/ComentarioValidador.php';
 require_once __DIR__ . '/mail_servicio.php';
 
 
 function comentario_registrar_publico($conexion, $id_producto, $email, $comentario, $ranking, $ip)
 {
-    $error = comentario_validar($conexion, $id_producto, $email, $comentario, $ranking);
+     $error = ComentarioValidador::validar($conexion, $id_producto, $email, $comentario, $ranking);
     if ($error !== '') {
         return $error;
     }

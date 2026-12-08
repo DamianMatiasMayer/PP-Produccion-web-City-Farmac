@@ -1,50 +1,18 @@
 <?php
-$titulo = 'Categorías';
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
 require_once '../../includes/conexion.php';
-require_once '../../modelos/categoria_modelo.php';
+require_once '../../controladores/CategoriaControlador.php';
 
 /** @var mysqli $conexion */
 
-// ---- Categoría principal elegida (para ver sus subcategorías) ----
-$id_padre = isset($_GET['padre']) ? (int) $_GET['padre'] : 0;
-$padre = null;
-if ($id_padre > 0) {
-    $padre = categoria_obtener_principal($conexion, $id_padre);
-}
-$padre_invalido = ($id_padre > 0 && $padre === null);
-
-if ($padre !== null) {
-    $titulo = 'Subcategorías de ' . $padre['nombre'];
-}
-
-// ---- Mensajes: vienen de una acción de esta pantalla o del formulario (por ?ok=) ----
-$mensajes_ok = array(
-    'creada'     => 'Categoría creada correctamente.',
-    'modificada' => 'Categoría modificada correctamente.',
-);
-$tipo = '';
-$mensaje = '';
-if (isset($_GET['ok']) && isset($mensajes_ok[$_GET['ok']])) {
-    $tipo = 'exito';
-    $mensaje = $mensajes_ok[$_GET['ok']];
-}
-
-// ---- Activar / inactivar (baja lógica) ----
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cambiar_estado']) && !$padre_invalido) {
-    $id_cambiar = isset($_POST['id']) ? (int) $_POST['id'] : 0;
-    $nuevo_estado = categoria_cambiar_estado($conexion, $id_cambiar);
-    if ($nuevo_estado === null) {
-        $tipo = 'error';
-        $mensaje = 'No se encontró la categoría.';
-    } else {
-        $tipo = 'exito';
-        $mensaje = $nuevo_estado ? 'Categoría activada correctamente.' : 'Categoría inactivada correctamente.';
-    }
-}
-
-$filas = $padre_invalido ? array() : categorias_listar($conexion, $id_padre);
+$datos = CategoriaControlador::listar($conexion);
+$titulo = $datos['titulo'];
+$padre = $datos['padre'];
+$padre_invalido = $datos['padre_invalido'];
+$filas = $datos['filas'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
 
 require_once '../../includes/admin/header.php';
 ?>

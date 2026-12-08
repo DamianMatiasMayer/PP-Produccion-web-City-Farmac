@@ -74,30 +74,6 @@ function usuario_obtener(mysqli $conexion, int $id): ?array
     return $usuario ?: null;
 }
 
-
-function usuario_validar(mysqli $conexion, string $nombre, string $email, string $clave, int $perfil_id, int $id = 0): string
-{
-    if ($nombre === '' || mb_strlen($nombre) > 100) {
-        return 'El nombre es obligatorio (hasta 100 caracteres).';
-    }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150) {
-        return 'Ingresá un email válido.';
-    }
-    if (usuario_email_existe($conexion, $email, $id)) {
-        return 'Ya existe un usuario con ese email.';
-    }
-    if ($id === 0 && strlen($clave) < 8) {
-        return 'La contraseña debe tener al menos 8 caracteres.';
-    }
-    if ($id > 0 && $clave !== '' && strlen($clave) < 8) {
-        return 'La nueva contraseña debe tener al menos 8 caracteres.';
-    }
-    if ($perfil_id > 0 && !perfil_activo_existe($conexion, $perfil_id)) {
-        return 'El perfil elegido no es válido.';
-    }
-    return '';
-}
-
 function usuario_crear(mysqli $conexion, string $nombre, string $email, string $clave, int $perfil_id): bool
 {
     $hash = password_hash($clave, PASSWORD_DEFAULT);

@@ -1,54 +1,19 @@
 <?php
-$titulo = 'Registro';
-$mostrar_menu = false;
-require_once '../../config.php';
-require_once '../../includes/conexion.php';
-require_once '../../modelos/usuario_modelo.php';
-require_once '../../includes/csrf.php';
+require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/conexion.php';
+require_once __DIR__ . '/../../controladores/AuthControlador.php';
 
 /** @var mysqli $conexion */
 
-$nombre = '';
-$email = '';
-$tipo = '';
-$mensaje = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
-    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-    $clave = isset($_POST['clave']) ? $_POST['clave'] : '';
-    $confirmacion = isset($_POST['confirmacion']) ? $_POST['confirmacion'] : '';
+$datos = AuthControlador::registro($conexion);
+$nombre = $datos['nombre'];
+$email = $datos['email'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
+$titulo = 'Registro';
+$mostrar_menu = false;
 
-    if (!csrf_validar()) {
-        $error = 'La solicitud no es válida. Recargá la página e intentá de nuevo.';
-    } elseif ($nombre === '' || mb_strlen($nombre) > 100) {
-        $error = 'Ingresá tu nombre (hasta 100 caracteres).';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150) {
-        $error = 'Ingresá un email válido.';
-    } elseif (strlen($clave) < 8) {
-        $error = 'La contraseña debe tener al menos 8 caracteres.';
-    } elseif ($clave !== $confirmacion) {
-        $error = 'Las contraseñas no coinciden.';
-    } elseif (usuario_email_existe($conexion, $email)) {
-        $error = 'Ya existe una cuenta con ese email.';
-    } else {
-        $error = '';
-    }
-
-    if ($error !== '') {
-        $tipo = 'error';
-        $mensaje = $error;
-    } elseif (usuario_registrar($conexion, $nombre, $email, $clave)) {
-        $tipo = 'exito';
-        $mensaje = 'Cuenta creada. Un administrador debe asignarte un perfil antes de que puedas ingresar al panel.';
-        $nombre = '';
-        $email = '';
-    } else {
-        $tipo = 'error';
-        $mensaje = 'No se pudo crear la cuenta. Intentá nuevamente.';
-    }
-}
-
-require_once '../../includes/admin/header.php';
+require_once __DIR__ . '/../../includes/admin/header.php';
 ?>
 
 <main class="acceso">

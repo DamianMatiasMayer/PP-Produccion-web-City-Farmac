@@ -3,42 +3,14 @@ $titulo = 'Marcas';
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
 require_once '../../includes/conexion.php';
-require_once '../../modelos/marca_modelo.php';
+require_once '../../controladores/MarcaControlador.php';
 
 /** @var mysqli $conexion */
 
-$tipo = '';
-$mensaje = '';
-
-// Cambio de estado (baja/alta lógica) -> redirige para evitar reenvío del formulario (PRG)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cambiar_estado'])) {
-    $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
-    if ($id > 0 && marca_cambiar_estado($conexion, $id)) {
-        header('Location: marcas.php?ok=estado');
-    } else {
-        header('Location: marcas.php?error=estado');
-    }
-    exit;
-}
-
-// Mensajes fijos según el resultado de la operación anterior
-$ok = $_GET['ok'] ?? '';
-$error = $_GET['error'] ?? '';
-if ($ok === 'estado') {
-    $tipo = 'exito';
-    $mensaje = 'Estado de la marca actualizado.';
-} elseif ($ok === 'creada') {
-    $tipo = 'exito';
-    $mensaje = 'Marca creada correctamente.';
-} elseif ($ok === 'modificada') {
-    $tipo = 'exito';
-    $mensaje = 'Marca modificada correctamente.';
-} elseif ($error === 'estado') {
-    $tipo = 'error';
-    $mensaje = 'No se pudo actualizar el estado de la marca.';
-}
-
-$marcas = marcas_listar($conexion);
+$datos = MarcaControlador::listar($conexion);
+$marcas = $datos['marcas'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
 
 require_once '../../includes/admin/header.php';
 ?>

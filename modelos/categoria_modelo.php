@@ -50,32 +50,16 @@ function categoria_obtener_principal($conexion, $id)
     return null;
 }
 
-/** valida que la categoria exista, que el nombre no se repita, ingresar un noimbre obligatorio */
-function categoria_validar($conexion, $nombre, $id_padre, $id_excluir = 0)
+
+function categoria_nombre_repetido($conexion, $nombre, $id_padre, $id_excluir = 0)
 {
-    $nombre = trim($nombre);
-    if ($nombre === '') {
-        return 'El nombre es obligatorio.';
-    }
-    if (mb_strlen($nombre) > 100) {
-        return 'El nombre no puede superar los 100 caracteres.';
-    }
-    if ($id_padre !== null && categoria_obtener_principal($conexion, $id_padre) === null) {
-        return 'La categoría principal elegida no existe.';
-    }
-    // Nombre repetido dentro del mismo padre (<=> compara también NULL con NULL)
-    $repetidas = categoria_consultar(
+    $filas = categoria_consultar(
         $conexion,
         'SELECT id FROM categorias WHERE nombre = ? AND categoria_padre_id <=> ? AND id <> ?',
         'sii',
         array($nombre, $id_padre, $id_excluir)
     );
-    if (count($repetidas) > 0) {
-        return $id_padre === null
-            ? 'Ya existe una categoría con ese nombre.'
-            : 'Ya existe una subcategoría con ese nombre dentro de esta categoría.';
-    }
-    return '';
+    return count($filas) > 0;
 }
 
 /** Crea una categoría (id_padre null) o subcategoría. Devuelve el id nuevo. */

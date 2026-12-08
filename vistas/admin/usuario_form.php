@@ -2,61 +2,21 @@
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
 require_once '../../includes/conexion.php';
-require_once '../../modelos/usuario_modelo.php';
-require_once '../../modelos/perfil_modelo.php';
+require_once '../../controladores/UsuarioControlador.php';
 
 /** @var mysqli $conexion */
 
-// usuario_form.php        -> alta de un usuario nuevo
-// usuario_form.php?id=2   -> modificación del usuario 2
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$usuario = $id > 0 ? usuario_obtener($conexion, $id) : null;
-$no_encontrado = ($id > 0 && $usuario === null);
-$modo_edicion = ($usuario !== null);
+$datos = UsuarioControlador::formulario($conexion);
+$no_encontrado = $datos['no_encontrado'];
+$modo_edicion = $datos['modo_edicion'];
+$nombre = $datos['nombre'];
+$email = $datos['email'];
+$perfil_id = $datos['perfil_id'];
+$perfiles = $datos['perfiles'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
+$titulo = $datos['titulo'];
 
-$nombre = $modo_edicion ? $usuario['nombre'] : '';
-$email = $modo_edicion ? $usuario['email'] : '';
-$perfil_id = $modo_edicion ? (int) $usuario['perfil_id'] : 0;
-
-$perfiles = perfiles_activos_listar($conexion);
-
-$tipo = '';
-$mensaje = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$no_encontrado) {
-    $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
-    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-    $clave = isset($_POST['clave']) ? $_POST['clave'] : '';
-    $perfil_id = isset($_POST['perfil']) ? (int) $_POST['perfil'] : 0;
-
-    $error = usuario_validar($conexion, $nombre, $email, $clave, $perfil_id, $id);
-    if ($error !== '') {
-        // Se vuelve a mostrar el formulario con lo que escribió el usuario
-        $tipo = 'error';
-        $mensaje = $error;
-    } else {
-        $guardado = $modo_edicion
-            ? usuario_actualizar($conexion, $id, $nombre, $email, $clave, $perfil_id)
-            : usuario_crear($conexion, $nombre, $email, $clave, $perfil_id);
-
-        if ($guardado) {
-            // Si el usuario se modificó a sí mismo, se actualiza su perfil en la sesión
-            if ($modo_edicion && $id === (int) $_SESSION['usuario_id']) {
-                $_SESSION['perfil_id'] = $perfil_id;
-                $_SESSION['usuario'] = $nombre;
-            }
-            header('Location: usuarios.php?ok=' . ($modo_edicion ? 'modificado' : 'creado'));
-            exit;
-        }
-        $tipo = 'error';
-        $mensaje = 'No se pudo guardar el usuario. Intentá nuevamente.';
-    }
-}
-
-if ($no_encontrado) {
-    $titulo = 'Usuario no encontrado';
-} else {
-    $titulo = $modo_edicion ? 'Editar usuario' : 'Nuevo usuario';
-}
 require_once '../../includes/admin/header.php';
 ?>
 

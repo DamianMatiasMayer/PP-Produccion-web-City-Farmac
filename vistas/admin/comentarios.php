@@ -2,37 +2,17 @@
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/admin/auth.php';
 require_once __DIR__ . '/../../includes/conexion.php';
-require_once __DIR__ . '/../../modelos/comentario_modelo.php';
+require_once __DIR__ . '/../../controladores/ComentarioControlador.php';
 
 /** @var mysqli $conexion */
 
-// ---- Filtros (por GET): estado = todos | activos | inactivos, producto = id ----
-$estadosValidos = array('todos', 'activos', 'inactivos');
-$estado = (isset($_GET['estado']) && in_array($_GET['estado'], $estadosValidos, true))
-    ? $_GET['estado']
-    : 'todos';
-$productoId = isset($_GET['producto']) ? (int) $_GET['producto'] : 0;
-
-$nombreProducto = $productoId > 0 ? comentarios_nombre_producto($conexion, $productoId) : '';
-
-// ---- Acción Aprobar / Desaprobar (se guarda en la base) ----
-$mensaje = '';
-$tipo = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion'], $_POST['id'])) {
-    $idComentario = (int) $_POST['id'];
-    $aprobar = ($_POST['accion'] === 'aprobar');
-    if (comentario_cambiar_aprobacion($conexion, $idComentario, $aprobar)) {
-        $tipo = 'exito';
-        $mensaje = 'El comentario #' . $idComentario . ' fue ' . ($aprobar ? 'aprobado' : 'desaprobado') . ' correctamente.';
-    } else {
-        $tipo = 'error';
-        $mensaje = 'No se encontró el comentario.';
-    }
-}
-
-// Se lee después de la acción, así la tabla ya refleja el cambio
-$lista = comentarios_listar($conexion, $estado, $productoId);
-
+$datos = ComentarioControlador::listar($conexion);
+$estado = $datos['estado'];
+$productoId = $datos['producto_id'];
+$nombreProducto = $datos['nombre_producto'];
+$lista = $datos['lista'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
 $titulo = 'Comentarios';
 
 require_once __DIR__ . '/../../includes/admin/header.php';

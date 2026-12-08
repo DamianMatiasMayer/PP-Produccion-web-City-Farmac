@@ -1,73 +1,23 @@
 <?php
-require_once '../../config.php';
-require_once '../../includes/admin/auth.php';
-require_once '../../includes/conexion.php';
-require_once '../../modelos/producto_modelo.php';
+require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/admin/auth.php';
+require_once __DIR__ . '/../../includes/conexion.php';
+require_once __DIR__ . '/../../controladores/ProductoControlador.php';
 
 /** @var mysqli $conexion */
 
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$producto = $id > 0 ? producto_obtener($conexion, $id) : null;
-$no_encontrado = ($id > 0 && $producto === null);
-$modo_edicion = ($producto !== null);
+$datos = ProductoControlador::formulario($conexion);
+$no_encontrado = $datos['no_encontrado'];
+$modo_edicion = $datos['modo_edicion'];
+$producto = $datos['producto'];
+$valores = $datos['valores'];
+$arbol = $datos['arbol'];
+$marcas = $datos['marcas'];
+$titulo = $datos['titulo'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
 
-// Valores iniciales del formulario (precargados al modificar)
-$valores = array(
-    'nombre'       => $modo_edicion ? $producto['nombre'] : '',
-    'descripcion'  => $modo_edicion ? $producto['descripcion'] : '',
-    'precio'       => $modo_edicion ? $producto['precio'] : '',
-    'categoria_id' => $modo_edicion ? (int) $producto['categoria_id'] : 0,
-    'marca_id'     => $modo_edicion ? (int) $producto['marca_id'] : 0,
-    'modelo'       => $modo_edicion ? (string) $producto['modelo'] : '',
-    'destacado'    => $modo_edicion ? (bool) $producto['destacado'] : false,
-);
-
-$tipo = '';
-$mensaje = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$no_encontrado) {
-    $valores['nombre']       = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
-    $valores['descripcion']  = isset($_POST['descripcion']) ? trim($_POST['descripcion']) : '';
-    $valores['precio']       = isset($_POST['precio']) ? str_replace(',', '.', trim($_POST['precio'])) : '';
-    $valores['categoria_id'] = isset($_POST['categoria_id']) ? (int) $_POST['categoria_id'] : 0;
-    $valores['marca_id']     = isset($_POST['marca_id']) ? (int) $_POST['marca_id'] : 0;
-    $valores['modelo']       = isset($_POST['modelo']) ? trim($_POST['modelo']) : '';
-    $valores['destacado']    = isset($_POST['destacado']);
-    $archivo = $_FILES['imagen'] ?? null;
-    $imagen = '';
-
-    $error = producto_validar($conexion, $valores, $archivo, $producto);
-    if ($error === '') {
-        $hay_archivo = ($archivo !== null && $archivo['error'] !== UPLOAD_ERR_NO_FILE);
-        if ($hay_archivo) {
-            $imagen = producto_guardar_imagen($archivo);
-            if ($imagen === '') {
-                $error = 'No se pudo guardar la imagen. Intentá nuevamente.';
-            }
-        }
-    }
-    if ($error === '') {
-        $guardado = $modo_edicion
-            ? producto_actualizar($conexion, $id, $valores, $imagen)
-            : producto_crear($conexion, $valores, $imagen);
-        if ($guardado) {
-            header('Location: productos.php?ok=' . ($modo_edicion ? 'modificado' : 'creado'));
-            exit;
-        }
-        $error = 'No se pudo guardar el producto. Intentá nuevamente.';
-    }
-    $tipo = 'error';
-    $mensaje = $error;
-}
-
-$arbol = producto_arbol_categorias($conexion, true, $valores['categoria_id']);
-$marcas = producto_marcas_opciones($conexion, $modo_edicion ? (int) $producto['marca_id'] : 0);
-
-if ($no_encontrado) {
-    $titulo = 'Producto no encontrado';
-} else {
-    $titulo = $modo_edicion ? 'Editar producto' : 'Nuevo producto';
-}
-require_once '../../includes/admin/header.php';
+require_once __DIR__ . '/../../includes/admin/header.php';
 ?>
 
 <main class="pagina-form">

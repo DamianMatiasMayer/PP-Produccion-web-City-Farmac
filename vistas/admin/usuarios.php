@@ -3,45 +3,14 @@ $titulo = 'Usuarios';
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
 require_once '../../includes/conexion.php';
-require_once '../../modelos/usuario_modelo.php';
+require_once '../../controladores/UsuarioControlador.php';
 
 /** @var mysqli $conexion */
 
-$tipo = '';
-$mensaje = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cambiar_estado'])) {
-    $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
-    if ($id === (int) $_SESSION['usuario_id']) {
-        header('Location: usuarios.php?error=propio');
-    } elseif ($id > 0 && usuario_cambiar_estado($conexion, $id)) {
-        header('Location: usuarios.php?ok=estado');
-    } else {
-        header('Location: usuarios.php?error=estado');
-    }
-    exit;
-}
-
-$ok = $_GET['ok'] ?? '';
-$error = $_GET['error'] ?? '';
-if ($ok === 'estado') {
-    $tipo = 'exito';
-    $mensaje = 'Estado del usuario actualizado.';
-} elseif ($ok === 'creado') {
-    $tipo = 'exito';
-    $mensaje = 'Usuario creado correctamente.';
-} elseif ($ok === 'modificado') {
-    $tipo = 'exito';
-    $mensaje = 'Usuario modificado correctamente.';
-} elseif ($error === 'propio') {
-    $tipo = 'error';
-    $mensaje = 'No podés desactivar tu propio usuario.';
-} elseif ($error === 'estado') {
-    $tipo = 'error';
-    $mensaje = 'No se pudo actualizar el estado del usuario.';
-}
-
-$usuarios = usuarios_listar($conexion);
+$datos = UsuarioControlador::listar($conexion);
+$usuarios = $datos['usuarios'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
 
 require_once '../../includes/admin/header.php';
 ?>

@@ -1,78 +1,29 @@
 <?php
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/conexion.php';
-require_once __DIR__ . '/../../modelos/catalogo.php';
-require_once __DIR__ . '/../../modelos/comentario_modelo.php';
-require_once __DIR__ . '/../../servicios/comentario_servicio.php';
-require_once __DIR__ . '/../../includes/csrf.php';
+require_once __DIR__ . '/../../controladores/DetalleControlador.php';
 
 /** @var mysqli $conexion */
 
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-
-// Solo productos visibles (regla de visibilidad); si no existe o no se puede mostrar, devuelve null
-$producto = catalogo_producto($conexion, $id);
+$datos = DetalleControlador::mostrar($conexion);
 
 // Producto inexistente o no visible: página 404 del sitio
-if ($producto === null) {
+if ($datos['producto'] === null) {
     http_response_code(404);
     require __DIR__ . '/404.php';
     exit;
 }
 
-// Alta de comentario: se guarda pendiente de moderación y se redirige (PRG)
-$form_email = '';
-$form_valoracion = '';
-$form_texto = '';
-$tipo = '';
-$mensaje = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $form_email      = isset($_POST['email']) ? trim($_POST['email']) : '';
-    $form_valoracion = isset($_POST['valoracion']) ? trim($_POST['valoracion']) : '';
-    $form_texto      = isset($_POST['comentario']) ? trim($_POST['comentario']) : '';
-
-    $ranking = ctype_digit($form_valoracion) ? (int) $form_valoracion : 0;
-    $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
-
-    if (!csrf_validar()) {
-        $error = 'La solicitud no es válida. Recargá la página e intentá de nuevo.';
-    } else {
-        $error = comentario_registrar_publico($conexion, $id, $form_email, $form_texto, $ranking, $ip);
-    }
-
-    if ($error === '') {
-        header('Location: detalle.php?id=' . $id . '&ok=comentario#titulo-nuevo-comentario');
-        exit;
-    }
-    // Hubo un error (o se alcanzó el límite diario): se vuelve a mostrar el formulario
-    // con lo que escribió el usuario
-    $tipo = 'error';
-    $mensaje = $error;
-} elseif (isset($_GET['ok']) && $_GET['ok'] === 'comentario') {
-    $tipo = 'exito';
-    $mensaje = '¡Gracias por tu comentario! Será publicado cuando sea aprobado.';
-}
-
-// Datos extra del producto
-$detalle = array(
-    'modelo'      => $producto['modelo'] !== null ? $producto['modelo'] : 'No disponible',
-    'descripcion' => $producto['descripcion'],
-);
-
-// Comentarios aprobados, con las claves que usa la vista
-$lista = array();
-foreach (comentarios_aprobados_de_producto($conexion, $id) as $c) {
-    $lista[] = array(
-        'email'      => $c['email'],
-        'comentario' => $c['comentario'],
-        'valoracion' => $c['ranking'],
-        'fecha'      => $c['fecha_creacion'],
-    );
-}
-
-// Ranking promedio (solo comentarios aprobados), ya calculado en la consulta
-$promedio = $producto['ranking'];
+$id = $datos['id'];
+$producto = $datos['producto'];
+$detalle = $datos['detalle'];
+$lista = $datos['lista'];
+$promedio = $datos['promedio'];
+$form_email = $datos['form_email'];
+$form_valoracion = $datos['form_valoracion'];
+$form_texto = $datos['form_texto'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
 
 $titulo = $producto['nombre'];
 require_once __DIR__ . '/../../includes/publico/header.php';

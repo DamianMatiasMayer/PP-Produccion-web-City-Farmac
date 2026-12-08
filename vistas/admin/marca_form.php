@@ -2,47 +2,18 @@
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
 require_once '../../includes/conexion.php';
-require_once '../../modelos/marca_modelo.php';
+require_once '../../controladores/MarcaControlador.php';
 
 /** @var mysqli $conexion */
 
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$marca = $id > 0 ? marca_obtener($conexion, $id) : null;
-$no_encontrada = ($id > 0 && $marca === null);
-$modo_edicion = ($marca !== null);
+$datos = MarcaControlador::formulario($conexion);
+$no_encontrada = $datos['no_encontrada'];
+$modo_edicion = $datos['modo_edicion'];
+$nombre = $datos['nombre'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
+$titulo = $datos['titulo'];
 
-// Valores iniciales del formulario (precargados al modificar)
-$nombre = $modo_edicion ? $marca['nombre'] : '';
-
-$tipo = '';
-$mensaje = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$no_encontrada) {
-    $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
-
-    $error = marca_validar($conexion, $nombre, $id);
-    if ($error !== '') {
-        // Se vuelve a mostrar el formulario con lo que escribió el usuario
-        $tipo = 'error';
-        $mensaje = $error;
-    } else {
-        $guardado = $modo_edicion
-            ? marca_actualizar($conexion, $id, $nombre)
-            : marca_crear($conexion, $nombre);
-
-        if ($guardado) {
-            header('Location: marcas.php?ok=' . ($modo_edicion ? 'modificada' : 'creada'));
-            exit;
-        }
-        $tipo = 'error';
-        $mensaje = 'No se pudo guardar la marca. Intentá nuevamente.';
-    }
-}
-
-if ($no_encontrada) {
-    $titulo = 'Marca no encontrada';
-} else {
-    $titulo = $modo_edicion ? 'Editar marca' : 'Nueva marca';
-}
 require_once '../../includes/admin/header.php';
 ?>
 

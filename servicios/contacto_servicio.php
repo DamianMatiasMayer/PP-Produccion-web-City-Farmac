@@ -1,11 +1,12 @@
 <?php
 require_once __DIR__ . '/../modelos/contacto_modelo.php';
+require_once __DIR__ . '/../validacion/ContactoValidador.php';
 require_once __DIR__ . '/mail_servicio.php';
 
 
 function contacto_enviar_consulta($nombre, $email, $telefono, $area, $comentario)
 {
-    $error = contacto_validar($nombre, $email, $telefono, $area, $comentario);
+    $error = ContactoValidador::validar($nombre, $email, $telefono, $area, $comentario);
     if ($error !== '') {
         return $error;
     }
