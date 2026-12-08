@@ -47,6 +47,7 @@ require_once __DIR__ . '/../../includes/admin/header.php';
                         <optgroup label="<?php echo htmlspecialchars($principal['nombre']); ?>">
                             <?php foreach ($principal['subs'] as $sub) { ?>
                                 <option value="<?php echo $sub['id']; ?>"
+                                    data-categoria="<?php echo $principal['id']; ?>"
                                     <?php echo ($sub['id'] === $f_sub) ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($sub['nombre']); ?>
                                 </option>
@@ -60,6 +61,8 @@ require_once __DIR__ . '/../../includes/admin/header.php';
 
         <a class="boton" href="producto_form.php">Nuevo producto</a>
     </div>
+
+    <script src="<?php echo BASE_URL; ?>assets/js/productos-admin.js" defer></script>
 
     <?php if (count($productos) > 0) { ?>
         <div class="tabla-contenedor">
