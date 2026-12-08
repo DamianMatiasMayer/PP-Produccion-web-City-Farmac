@@ -1,11 +1,15 @@
 <?php
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/includes/conexion.php';
+require_once __DIR__ . '/controladores/CatalogoControlador.php';
+
+/** @var mysqli $conexion */
+
+$datos = CatalogoControlador::inicio($conexion);
+$productos = $datos['productos'];
 $titulo = 'Inicio';
-require_once 'config.php';
-require_once 'includes/conexion.php';
-require_once 'modelos/catalogo.php';
-$productos = catalogo_home($conexion);
-$banner = catalogo_listado($conexion);
-require_once 'includes/publico/header.php';
+
+require_once __DIR__ . '/includes/publico/header.php';
 ?>
 
 <div id="bannerProductos" class="carousel slide banner" data-bs-ride="carousel">
