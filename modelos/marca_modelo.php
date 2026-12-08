@@ -39,21 +39,6 @@ function marca_nombre_existe(mysqli $conexion, string $nombre, int $excluir_id =
     return (int) $fila['total'] > 0;
 }
 
-/** Valida el nombre. Devuelve el mensaje de error, o '' si está todo bien. */
-function marca_validar(mysqli $conexion, string $nombre, int $id = 0): string
-{
-    if ($nombre === '') {
-        return 'El nombre es obligatorio.';
-    }
-    if (mb_strlen($nombre) > MARCA_NOMBRE_MAX) {
-        return 'El nombre no puede superar los ' . MARCA_NOMBRE_MAX . ' caracteres.';
-    }
-    if (marca_nombre_existe($conexion, $nombre, $id)) {
-        return 'Ya existe una marca con ese nombre.';
-    }
-    return '';
-}
-
 /** Inserta una marca (activa por defecto). Devuelve true si se guardó. */
 function marca_crear(mysqli $conexion, string $nombre): bool
 {
