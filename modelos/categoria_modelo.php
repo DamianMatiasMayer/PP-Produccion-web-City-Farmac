@@ -50,7 +50,6 @@ function categoria_obtener_principal($conexion, $id)
     return null;
 }
 
-
 function categoria_nombre_repetido($conexion, $nombre, $id_padre, $id_excluir = 0)
 {
     $filas = categoria_consultar(
@@ -60,6 +59,18 @@ function categoria_nombre_repetido($conexion, $nombre, $id_padre, $id_excluir = 
         array($nombre, $id_padre, $id_excluir)
     );
     return count($filas) > 0;
+}
+
+/** Indica si la categoría tiene subcategorías propias (otras categorías que la tienen como padre). */
+function categoria_tiene_subcategorias($conexion, $id)
+{
+    $filas = categoria_consultar(
+        $conexion,
+        'SELECT COUNT(*) AS total FROM categorias WHERE categoria_padre_id = ?',
+        'i',
+        array($id)
+    );
+    return (int) $filas[0]['total'] > 0;
 }
 
 /** Crea una categoría (id_padre null) o subcategoría. Devuelve el id nuevo. */
@@ -74,12 +85,12 @@ function categoria_crear($conexion, $nombre, $id_padre = null)
     return $id;
 }
 
-/** Modifica el nombre. Devuelve true si la categoría existe. */
-function categoria_actualizar($conexion, $id, $nombre)
+/** Modifica el nombre y la categoría padre. Devuelve true si la categoría existe. */
+function categoria_actualizar($conexion, $id, $nombre, $id_padre = null)
 {
     $nombre = trim($nombre);
-    $stmt = mysqli_prepare($conexion, 'UPDATE categorias SET nombre = ? WHERE id = ?');
-    mysqli_stmt_bind_param($stmt, 'si', $nombre, $id);
+    $stmt = mysqli_prepare($conexion, 'UPDATE categorias SET nombre = ?, categoria_padre_id = ? WHERE id = ?');
+    mysqli_stmt_bind_param($stmt, 'sii', $nombre, $id_padre, $id);
     mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
     return categoria_obtener($conexion, $id) !== null;

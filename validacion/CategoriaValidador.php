@@ -17,6 +17,14 @@ class CategoriaValidador
             return $error;
         }
 
+        if ($id_padre !== null && $id_excluir > 0 && $id_padre === $id_excluir) {
+            return 'Una categoría no puede ser su propia categoría padre.';
+        }
+
+        if ($id_padre !== null && $id_excluir > 0 && categoria_tiene_subcategorias($conexion, $id_excluir)) {
+            return 'No se puede convertir en subcategoría una categoría que ya tiene subcategorías propias.';
+        }
+
         if ($id_padre !== null && categoria_obtener_principal($conexion, $id_padre) === null) {
             return 'La categoría principal elegida no existe.';
         }

@@ -18,6 +18,7 @@ $titulo = $datos['titulo'];
 $tipo = $datos['tipo'];
 $mensaje = $datos['mensaje'];
 
+$tipo_texto = $datos['tipo_texto'];
 require_once '../../includes/admin/header.php';
 ?>
 
@@ -43,8 +44,7 @@ require_once '../../includes/admin/header.php';
 
             <div class="campo">
                 <label for="id_padre">Categoría padre (opcional)</label>
-                <!-- Al modificar, el padre no se cambia: el campo se muestra bloqueado -->
-                <select name="id_padre" id="id_padre" <?php echo $modo_edicion ? 'disabled' : ''; ?>>
+                <select name="id_padre" id="id_padre">
                     <option value="0">Ninguna (es una categoría principal)</option>
                     <?php foreach ($principales as $c) { ?>
                         <?php if ($c['id'] !== $id) { ?>
@@ -55,10 +55,13 @@ require_once '../../includes/admin/header.php';
                         <?php } ?>
                     <?php } ?>
                 </select>
+                <?php if ($modo_edicion && $id_padre_sel === 0 && categoria_tiene_subcategorias($conexion, $id)) { ?>
+                    <small>Esta categoría tiene subcategorías propias, así que no se puede convertir en subcategoría de otra.</small>
+                <?php } ?>
             </div>
 
             <div class="acciones-form">
-                <button type="submit" class="boton">Guardar categoría</button>
+                <button type="submit" class="boton">Guardar <?php echo $tipo_texto; ?></button>
                 <a class="boton boton-secundario" href="<?php echo $volver; ?>">Cancelar</a>
             </div>
         </form>
