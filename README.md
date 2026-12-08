@@ -66,7 +66,6 @@ En `config.php`, constante `BASE_URL`. Se calcula **automáticamente** a partir 
 URL del panel: `http://localhost/ProduccionWeb/PP-Produccion-web-City-Farmac/vistas/admin/login.php`
 
 Ingresar con las credenciales de demostración de `config.php`: `admin@cityfarmac.com` / `admin123`.
-Con `PANEL_PROTEGIDO` en `false` (en `config.php`) las vistas del panel se abren sin iniciar sesión.
 
 ## Qué hace cada parte
 
