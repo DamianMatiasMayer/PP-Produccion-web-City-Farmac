@@ -83,6 +83,7 @@ require_once '../../includes/admin/header.php';
         } ?>
 
         <form class="formulario" method="POST" enctype="multipart/form-data">
+            <?php echo csrf_campo(); ?>
             <div class="campo">
                 <label for="nombre">Nombre</label>
                 <input type="text" name="nombre" id="nombre" required maxlength="<?php echo PRODUCTO_NOMBRE_MAX; ?>"

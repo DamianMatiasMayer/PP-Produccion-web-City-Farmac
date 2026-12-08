@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/../csrf.php';
 require_once __DIR__ . '/../conexion.php';
 require_once __DIR__ . '/../../modelos/perfil_modelo.php';
 
@@ -31,5 +32,12 @@ if (isset($secciones_pagina[$pagina_solicitada])
     && !in_array($secciones_pagina[$pagina_solicitada], $secciones_permitidas, true)) {
     http_response_code(403);
     require __DIR__ . '/../../vistas/admin/403.php';
+    exit();
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_validar()) {
+    http_response_code(403);
+    echo 'Solicitud no válida: el token de seguridad es incorrecto o venció. ';
+    echo '<a href="' . BASE_URL . 'vistas/admin/inicio.php">Volver al inicio</a>';
     exit();
 }

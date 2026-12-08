@@ -2,6 +2,7 @@
 $titulo = 'Contáctenos';
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../servicios/contacto_servicio.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 
 $form_nombre = '';
 $form_email = '';
@@ -18,7 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form_area = isset($_POST['area']) ? trim($_POST['area']) : '';
     $form_comentario = isset($_POST['comentario']) ? trim($_POST['comentario']) : '';
 
-    $error = contacto_enviar_consulta($form_nombre, $form_email, $form_telefono, $form_area, $form_comentario);
+    if (!csrf_validar()) {
+        $error = 'La solicitud no es válida. Recargá la página e intentá de nuevo.';
+    } else {
+        $error = contacto_enviar_consulta($form_nombre, $form_email, $form_telefono, $form_area, $form_comentario);
+    }
     if ($error === '') {
         header('Location: contacto.php?ok=1');
         exit;
@@ -46,6 +51,7 @@ require_once __DIR__ . '/../../includes/publico/header.php';
         } ?>
 
         <form action="" method="post" class="formulario-contacto">
+            <?php echo csrf_campo(); ?>
             <div class="campo">
                 <label for="nombre">Nombre y apellido</label>
                 <input type="text" id="nombre" name="nombre" required maxlength="100"

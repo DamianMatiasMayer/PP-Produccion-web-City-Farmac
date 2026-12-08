@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../includes/conexion.php';
 require_once __DIR__ . '/../../modelos/catalogo.php';
 require_once __DIR__ . '/../../modelos/comentario_modelo.php';
 require_once __DIR__ . '/../../servicios/comentario_servicio.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 
 /** @var mysqli $conexion */
 
@@ -34,7 +35,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ranking = ctype_digit($form_valoracion) ? (int) $form_valoracion : 0;
     $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
 
-    $error = comentario_registrar_publico($conexion, $id, $form_email, $form_texto, $ranking, $ip);
+    if (!csrf_validar()) {
+        $error = 'La solicitud no es válida. Recargá la página e intentá de nuevo.';
+    } else {
+        $error = comentario_registrar_publico($conexion, $id, $form_email, $form_texto, $ranking, $ip);
+    }
+
     if ($error === '') {
         header('Location: detalle.php?id=' . $id . '&ok=comentario#titulo-nuevo-comentario');
         exit;
@@ -143,8 +149,10 @@ require_once __DIR__ . '/../../includes/publico/header.php';
             include __DIR__ . '/../../includes/componentes/aviso.php';
         }
         ?>
+        
 
         <form action="" method="post" class="formulario-comentario">
+            <?php echo csrf_campo(); ?>
             <div class="campo">
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" required maxlength="120"

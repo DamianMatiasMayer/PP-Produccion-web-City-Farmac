@@ -67,6 +67,7 @@ require_once '../../includes/admin/header.php';
         } ?>
 
         <form class="formulario" method="POST">
+            <?php echo csrf_campo(); ?>
             <div class="campo">
                 <label for="nombre">Nombre del perfil</label>
                 <input type="text" name="nombre" id="nombre" required maxlength="<?php echo PERFIL_NOMBRE_MAX; ?>"
