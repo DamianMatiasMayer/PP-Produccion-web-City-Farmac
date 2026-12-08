@@ -35,9 +35,3 @@ function calcular_base_url()
 
 define('BASE_URL', implode('/', array_map('rawurlencode', explode('/', calcular_base_url()))));
 define('NOMBRE_SITIO', 'City Farmac');
-
-define('ADMIN_EMAIL', 'admin@cityfarmac.com');
-define('ADMIN_CLAVE', 'admin123');
-
-// Poner en false para abrir las vistas del panel sin loguearse
-define('PANEL_PROTEGIDO', true);
