@@ -1,45 +1,19 @@
 <?php
-$titulo = 'Registro';
-$mostrar_menu = false;
-require_once '../../config.php';
-require_once '../../includes/conexion.php';
-require_once '../../modelos/usuario_modelo.php';
-require_once '../../validacion/UsuarioValidador.php';
-require_once '../../includes/csrf.php';
+require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/conexion.php';
+require_once __DIR__ . '/../../controladores/AuthControlador.php';
 
 /** @var mysqli $conexion */
 
-$nombre = '';
-$email = '';
-$tipo = '';
-$mensaje = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
-    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-    $clave = isset($_POST['clave']) ? $_POST['clave'] : '';
-    $confirmacion = isset($_POST['confirmacion']) ? $_POST['confirmacion'] : '';
+$datos = AuthControlador::registro($conexion);
+$nombre = $datos['nombre'];
+$email = $datos['email'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
+$titulo = 'Registro';
+$mostrar_menu = false;
 
-        if (!csrf_validar()) {
-        $error = 'La solicitud no es válida. Recargá la página e intentá de nuevo.';
-    } else {
-        $error = UsuarioValidador::validarRegistro($conexion, $nombre, $email, $clave, $confirmacion);
-    }
-
-    if ($error !== '') {
-        $tipo = 'error';
-        $mensaje = $error;
-    } elseif (usuario_registrar($conexion, $nombre, $email, $clave)) {
-        $tipo = 'exito';
-        $mensaje = 'Cuenta creada. Un administrador debe asignarte un perfil antes de que puedas ingresar al panel.';
-        $nombre = '';
-        $email = '';
-    } else {
-        $tipo = 'error';
-        $mensaje = 'No se pudo crear la cuenta. Intentá nuevamente.';
-    }
-}
-
-require_once '../../includes/admin/header.php';
+require_once __DIR__ . '/../../includes/admin/header.php';
 ?>
 
 <main class="acceso">
