@@ -1,56 +1,22 @@
 <?php
+require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/conexion.php';
+require_once __DIR__ . '/../../controladores/CatalogoControlador.php';
+
+/** @var mysqli $conexion */
+
+$datos = CatalogoControlador::listado($conexion);
+$categorias = $datos['categorias'];
+$marcas = $datos['marcas'];
+$nombres_marcas = $datos['nombres_marcas'];
+$orden = $datos['orden'];
+$categoria_sel = $datos['categoria_sel'];
+$sub_sel = $datos['sub_sel'];
+$marca_sel = $datos['marca_sel'];
+$productos = $datos['productos'];
 $titulo = 'Productos';
-require_once '../../config.php';
-require_once '../../includes/conexion.php';
-require_once '../../modelos/categoria_modelo.php';
-require_once '../../modelos/catalogo.php';
 
-// Menú desde la base: solo categorías activas (nombre principal => nombres de subcategorías)
-$categorias = array();
-foreach (categorias_menu_publico($conexion) as $principal => $subs) {
-    $categorias[$principal] = array();
-    foreach ($subs as $sub) {
-        $categorias[$principal][] = $sub['nombre'];
-    }
-}
-$marcas = catalogo_marcas_activas($conexion);
-
-// ---- Filtros y orden (por GET), validados contra los datos de la base ----
-$ordenes_validos = array('destacados', 'ranking', 'az', 'za');
-$orden = (isset($_GET['orden']) && in_array($_GET['orden'], $ordenes_validos, true)) ? $_GET['orden'] : 'destacados';
-
-$categoria_sel = (isset($_GET['categoria']) && isset($categorias[$_GET['categoria']])) ? $_GET['categoria'] : '';
-$sub_sel = '';
-if ($categoria_sel !== '' && isset($_GET['subcategoria']) && in_array($_GET['subcategoria'], $categorias[$categoria_sel], true)) {
-    $sub_sel = $_GET['subcategoria'];
-}
-
-$nombres_marcas = array();
-foreach ($marcas as $marca) {
-    if ($marca['activo']) {
-        $nombres_marcas[] = $marca['nombre'];
-    }
-}
-$marca_sel = (isset($_GET['marca']) && in_array($_GET['marca'], $nombres_marcas, true)) ? $_GET['marca'] : '';
-
-// Arma una URL del listado conservando los filtros actuales y cambiando los indicados
-function url_listado($cambios)
-{
-    global $categoria_sel, $sub_sel, $marca_sel, $orden;
-    $params = array_merge(array(
-        'categoria'    => $categoria_sel,
-        'subcategoria' => $sub_sel,
-        'marca'        => $marca_sel,
-        'orden'        => $orden,
-    ), $cambios);
-    $params = array_filter($params, function ($v) { return $v !== ''; });
-    return 'listado.php' . (count($params) > 0 ? '?' . http_build_query($params) : '');
-}
-
-// ---- Productos: la base filtra, ordena y aplica la regla de visibilidad ----
-$productos = catalogo_listado($conexion, $categoria_sel, $sub_sel, $marca_sel, $orden);
-
-require_once '../../includes/publico/header.php';
+require_once __DIR__ . '/../../includes/publico/header.php';
 ?>
 
 <main class="listado">
@@ -80,17 +46,16 @@ require_once '../../includes/publico/header.php';
         <aside class="filtros">
             <h2>Categorías</h2>
             <ul>
-                <li><a href="<?php echo url_listado(array('categoria' => '', 'subcategoria' => '')); ?>">Todas</a></li>
-                <?php foreach ($categorias as $principal => $subcategorias) { ?>
+                <li><a href="<?php echo CatalogoControlador::urlListado($datos, array('categoria' => '', 'subcategoria' => '')); ?>">Todas</a></li>                <?php foreach ($categorias as $principal => $subcategorias) { ?>
                     <li class="categoria">
                         <!-- La categoría seleccionada se muestra desplegada; las demás, cerradas -->
                         <details <?php echo $principal === $categoria_sel ? 'open' : ''; ?>>
                             <summary><?php echo htmlspecialchars($principal); ?></summary>
                             <ul class="subcategorias">
-                                <li><a href="<?php echo url_listado(array('categoria' => $principal, 'subcategoria' => '')); ?>">Ver todo</a></li>
+                                    <li><a href="<?php echo CatalogoControlador::urlListado($datos, array('categoria' => $principal, 'subcategoria' => '')); ?>">Ver todo</a></li>
                                 <?php foreach ($subcategorias as $sub) { ?>
                                     <li>
-                                        <a href="<?php echo url_listado(array('categoria' => $principal, 'subcategoria' => $sub)); ?>"
+                                        <a href="<?php echo CatalogoControlador::urlListado($datos, array('categoria' => $principal, 'subcategoria' => $sub)); ?>"
                                            <?php echo ($principal === $categoria_sel && $sub === $sub_sel) ? 'class="activo" aria-current="true"' : ''; ?>><?php echo htmlspecialchars($sub); ?></a>
                                     </li>
                                 <?php } ?>
