@@ -115,6 +115,7 @@ require_once __DIR__ . '/../../includes/admin/header.php';
                             </td>
                             <td>
                                 <form action="" method="post">
+                                    <?php echo csrf_campo(); ?>
                                     <input type="hidden" name="id" value="<?php echo $c['id']; ?>">
                                     <?php if ($c['aprobado']) { ?>
                                         <button type="submit" name="accion" value="desaprobar" class="btn-tabla btn-desaprobar"

@@ -4,6 +4,7 @@ $mostrar_menu = false;
 require_once '../../config.php';
 require_once '../../includes/conexion.php';
 require_once '../../modelos/usuario_modelo.php';
+require_once '../../includes/csrf.php';
 
 /** @var mysqli $conexion */
 
@@ -17,7 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $clave = isset($_POST['clave']) ? $_POST['clave'] : '';
     $confirmacion = isset($_POST['confirmacion']) ? $_POST['confirmacion'] : '';
 
-    if ($nombre === '' || mb_strlen($nombre) > 100) {
+    if (!csrf_validar()) {
+        $error = 'La solicitud no es válida. Recargá la página e intentá de nuevo.';
+    } elseif ($nombre === '' || mb_strlen($nombre) > 100) {
         $error = 'Ingresá tu nombre (hasta 100 caracteres).';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150) {
         $error = 'Ingresá un email válido.';
@@ -56,6 +59,7 @@ require_once '../../includes/admin/header.php';
     } ?>
 
     <form class="formulario" method="POST" action="registro.php">
+        <?php echo csrf_campo(); ?>
         <div class="campo">
             <label for="nombre">Nombre</label>
             <input type="text" name="nombre" id="nombre" required placeholder="Tu nombre"
