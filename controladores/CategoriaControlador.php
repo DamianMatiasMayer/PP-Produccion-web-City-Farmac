@@ -16,6 +16,8 @@ class CategoriaControlador
         $mensajes_ok = array(
             'creada' => 'Categoría creada correctamente.',
             'modificada' => 'Categoría modificada correctamente.',
+            'activada' => 'Categoría activada correctamente.',
+            'inactivada' => 'Categoría inactivada correctamente.',
         );
         $ok = (isset($_GET['ok']) && is_string($_GET['ok'])) ? $_GET['ok'] : '';
 
@@ -29,13 +31,20 @@ class CategoriaControlador
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cambiar_estado']) && !$padre_invalido) {
             $id_cambiar = isset($_POST['id']) ? (int) $_POST['id'] : 0;
             $nuevo_estado = categoria_cambiar_estado($conexion, $id_cambiar);
-            if ($nuevo_estado === null) {
-                $tipo = 'error';
-                $mensaje = 'No se encontró la categoría.';
-            } else {
-                $tipo = 'exito';
-                $mensaje = $nuevo_estado ? 'Categoría activada correctamente.' : 'Categoría inactivada correctamente.';
+
+            $destino = 'categorias.php';
+            $separador = '?';
+            if ($id_padre > 0) {
+                $destino .= $separador . 'padre=' . $id_padre;
+                $separador = '&';
             }
+            if ($nuevo_estado === null) {
+                $destino .= $separador . 'error=no_encontrada';
+            } else {
+                $destino .= $separador . 'ok=' . ($nuevo_estado ? 'activada' : 'inactivada');
+            }
+            header('Location: ' . $destino);
+            exit;
         }
 
         return array(
@@ -68,15 +77,13 @@ class CategoriaControlador
         $mensaje = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$no_encontrada) {
             $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
-            if (!$modo_edicion) {
-                $id_padre_sel = isset($_POST['id_padre']) ? (int) $_POST['id_padre'] : 0;
-            }
+            $id_padre_sel = isset($_POST['id_padre']) ? (int) $_POST['id_padre'] : 0;
             $id_padre_guardar = ($id_padre_sel > 0) ? $id_padre_sel : null;
 
             $error = CategoriaValidador::validar($conexion, $nombre, $id_padre_guardar, $modo_edicion ? $id : 0);
             if ($error === '') {
                 if ($modo_edicion) {
-                    categoria_actualizar($conexion, $id, $nombre);
+                    categoria_actualizar($conexion, $id, $nombre, $id_padre_guardar);
                     $ok = 'modificada';
                 } else {
                     categoria_crear($conexion, $nombre, $id_padre_guardar);
@@ -98,10 +105,12 @@ class CategoriaControlador
             $volver = 'categorias.php?padre=' . $id_padre_sel;
         }
 
+        $tipo_texto = ($id_padre_sel > 0) ? 'subcategoría' : 'categoría';
+
         if ($no_encontrada) {
             $titulo = 'Categoría no encontrada';
         } else {
-            $titulo = $modo_edicion ? 'Editar categoría' : 'Nueva categoría';
+            $titulo = $modo_edicion ? ('Editar ' . $tipo_texto) : ('Nueva ' . $tipo_texto);
         }
 
         return array(
@@ -113,6 +122,7 @@ class CategoriaControlador
             'principales' => $no_encontrada ? array() : categorias_listar($conexion, 0),
             'volver' => $volver,
             'titulo' => $titulo,
+            'tipo_texto' => $tipo_texto,
             'tipo' => $tipo,
             'mensaje' => $mensaje,
         );
