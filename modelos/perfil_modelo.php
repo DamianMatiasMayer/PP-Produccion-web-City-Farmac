@@ -120,24 +120,6 @@ function perfil_nombre_existe(mysqli $conexion, string $nombre, int $excluir_id 
     return (int) $fila['total'] > 0;
 }
 
-/** Valida nombre y secciones. Devuelve el mensaje de error, o '' si está todo bien. */
-function perfil_validar(mysqli $conexion, string $nombre, array $claves, int $id = 0): string
-{
-    if ($nombre === '') {
-        return 'El nombre del perfil es obligatorio.';
-    }
-    if (mb_strlen($nombre) > PERFIL_NOMBRE_MAX) {
-        return 'El nombre no puede superar los ' . PERFIL_NOMBRE_MAX . ' caracteres.';
-    }
-    if (perfil_nombre_existe($conexion, $nombre, $id)) {
-        return 'Ya existe un perfil con ese nombre.';
-    }
-    $validas = array_keys(secciones_panel_listar($conexion));
-    if (count($claves) === 0 || count(array_diff($claves, $validas)) > 0) {
-        return 'Seleccioná al menos una sección del panel.';
-    }
-    return '';
-}
 
 /** Asigna las secciones (por clave) a un perfil. Lanza excepción si falla (la usan crear/actualizar). */
 function perfil_asignar_secciones(mysqli $conexion, int $perfil_id, array $claves): void

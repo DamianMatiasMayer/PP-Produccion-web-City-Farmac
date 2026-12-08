@@ -2,52 +2,20 @@
 require_once '../../config.php';
 require_once '../../includes/admin/auth.php';
 require_once '../../includes/conexion.php';
-require_once '../../modelos/perfil_modelo.php';
+require_once '../../controladores/PerfilControlador.php';
 
 /** @var mysqli $conexion */
 
-// perfil_form.php        -> alta de un perfil nuevo
-// perfil_form.php?id=2   -> modificación del perfil 2
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$perfil = $id > 0 ? perfil_obtener($conexion, $id) : null;
-$no_encontrado = ($id > 0 && $perfil === null);
-$modo_edicion = ($perfil !== null);
+$datos = PerfilControlador::formulario($conexion);
+$no_encontrado = $datos['no_encontrado'];
+$modo_edicion = $datos['modo_edicion'];
+$nombre = $datos['nombre'];
+$seleccionadas = $datos['seleccionadas'];
+$secciones_panel = $datos['secciones_panel'];
+$titulo = $datos['titulo'];
+$tipo = $datos['tipo'];
+$mensaje = $datos['mensaje'];
 
-$secciones_panel = secciones_panel_listar($conexion);
-
-// Valores iniciales del formulario (precargados al modificar)
-$nombre = $modo_edicion ? $perfil['nombre'] : '';
-$seleccionadas = $modo_edicion ? $perfil['secciones'] : array();
-
-$tipo = '';
-$mensaje = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$no_encontrado) {
-    $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
-    $enviadas = (isset($_POST['secciones']) && is_array($_POST['secciones'])) ? $_POST['secciones'] : array();
-    // Solo se aceptan secciones que existen en el panel
-    $seleccionadas = array_values(array_intersect(array_keys($secciones_panel), $enviadas));
-
-    $error = perfil_validar($conexion, $nombre, $seleccionadas, $id);
-    if ($error === '') {
-        $guardado = $modo_edicion
-            ? perfil_actualizar($conexion, $id, $nombre, $seleccionadas)
-            : perfil_crear($conexion, $nombre, $seleccionadas);
-        if ($guardado) {
-            header('Location: perfiles.php?ok=' . ($modo_edicion ? 'modificado' : 'creado'));
-            exit;
-        }
-        $error = 'No se pudo guardar el perfil. Intentá nuevamente.';
-    }
-    // Hubo un error: se vuelve a mostrar el formulario con lo que escribió el usuario
-    $tipo = 'error';
-    $mensaje = $error;
-}
-
-if ($no_encontrado) {
-    $titulo = 'Perfil no encontrado';
-} else {
-    $titulo = $modo_edicion ? 'Editar perfil' : 'Nuevo perfil';
-}
 require_once '../../includes/admin/header.php';
 ?>
 
