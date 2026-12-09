@@ -8,18 +8,23 @@ En esta instancia el panel pasa a tener login real con usuarios y perfiles guard
 
 ## Cómo abrir el proyecto
 
-1. Instalar XAMPP (PHP 8 o superior) y copiar el proyecto en:
-   `C:\xampp\htdocs\ProduccionWeb\PP-Produccion-web-City-Farmac\`
-2. En el XAMPP Control Panel, iniciar **Apache** y **MySQL**.
-3. Crear la base y cargar los datos (ver la sección siguiente).
-4. Configurar la conexión a la base (ver "Archivo de configuración" más abajo).
-5. Abrir `http://localhost/ProduccionWeb/PP-Produccion-web-City-Farmac/`
+1. Clonar el repositorio dentro de la carpeta de XAMPP:
+   ```powershell
+   cd C:\xampp\htdocs
+   git clone https://github.com/DamianMatiasMayer/PP-Produccion-web-City-Farmac.git ProduccionWeb/PP-Produccion-web-City-Farmac
+   ```
+   (si ya lo tenés clonado en otro lado, basta con copiar o mover la carpeta a esa ruta)
+2. Instalar XAMPP (PHP 8 o superior) si no está instalado.
+3. En el XAMPP Control Panel, iniciar **Apache** y **MySQL**.
+4. Crear la base y cargar los datos (ver la sección siguiente).
+5. Configurar la conexión a la base y el correo (ver "Archivos de configuración" más abajo).
+6. Abrir `http://localhost/ProduccionWeb/PP-Produccion-web-City-Farmac/`
 
 Abrir siempre por `http://localhost/...`, no con doble clic en el archivo.
 
 ## Base de datos
 
-### Archivo de configuración
+### Conexión a la base de datos
 
 La conexión ya no se edita en el código: se configura en un archivo aparte que **no se sube al repositorio** (tiene datos propios de cada entorno). Para crearlo:
 
@@ -56,6 +61,20 @@ Si no se puede conectar, el sitio muestra un mensaje de error.
 
 **Opción B: desde phpMyAdmin** (`http://localhost/phpmyadmin`): pestaña *Importar* y elegir primero `database.sql` y después `datos_prueba.sql`.
 Algunas instalaciones de phpMyAdmin **bloquean la sentencia `DROP DATABASE`** del primer script y la importación falla. En ese caso se usa la opción A, o se crea la base `city_farmac` a mano (cotejamiento `utf8mb4_general_ci`) y se importan los scripts sin esa línea.
+
+## Configuración de correo
+
+Las notificaciones por mail (comentarios pendientes de aprobación y el formulario de Contáctenos) se configuran en `config/correo.php`. A diferencia de `base_datos.php`, este archivo **sí se versiona**, porque sus valores por defecto no necesitan nada instalado:
+
+| Constante | Qué es |
+|---|---|
+| `MAIL_MODO` | `'log'` (por defecto): no envía nada de verdad, solo registra cada mail en un archivo. También soporta `'mailtrap'` o `'mailhog'` para probar envíos reales en desarrollo. |
+| `MAIL_LOG_PATH` | Ruta del archivo donde se registran los mails en modo `'log'` (`mail_log.txt`, en la raíz del proyecto). No se versiona. |
+| `MAIL_REMITENTE` | Dirección que figura como remitente de los mails. |
+| `MAIL_SMTP_HOST` / `MAIL_SMTP_PUERTO` / `MAIL_SMTP_USUARIO` / `MAIL_SMTP_CLAVE` | Datos del servidor SMTP, solo necesarios si se usa `'mailtrap'` o `'mailhog'`. |
+| `AREAS_CONTACTO` | Las áreas que aparecen en el `<select>` del formulario de Contáctenos, con el email de cada una a donde se notifica la consulta. |
+
+Con `MAIL_MODO = 'log'` (el valor con el que viene el repo) no hace falta configurar nada para probar el proyecto: basta con abrir `mail_log.txt` después de dejar un comentario o enviar una consulta de contacto para ver el mail que se "envió".
 
 ## Dónde se configura la ruta base
 
@@ -150,7 +169,7 @@ assets/ (css, js, img)   Estilos, scripts e imágenes (también las que se suben
 config/                  base_datos.ejemplo.php (plantilla), base_datos.php (propio, no se versiona), correo.php
 controladores/           Reciben la petición de cada vista, llaman al validador/modelo y deciden la respuesta
 validacion/              Una clase por entidad con las reglas de validación, más Validador.php (reglas genéricas reutilizables)
-servicios/                Reglas de negocio que no son solo validación (límite de 1 comentario por IP por día, envío de mails)
+servicios/               Reglas de negocio que no son solo validación (límite de 1 comentario por IP por día, envío de mails)
 includes/                conexion.php, csrf.php, admin/ (auth.php: control de acceso, header y footer del panel) y componentes/ (piezas reutilizables)
 modelos/                 Consultas a la base de datos, una por entidad (el HTML no contiene SQL)
 vistas/                  publico/ y admin/ (solo arman el HTML a partir de lo que devuelve el controlador)
